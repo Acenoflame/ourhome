@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OurHome</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#292c2b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{--bg:#292c2b;--panel:#303433;--ivory:#eef1eb;--ink:#26312b;--muted:#c5cbc5;--sage:#829b89;--sage2:#a9c1ae;--line:#4b514e;--green:#a6e2b4}
+*{box-sizing:border-box}
+body{margin:0;background:#101211;color:#f1f3ef;font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.shell{width:min(100%,560px);min-height:100vh;margin:auto;background:var(--bg);padding-bottom:92px;box-shadow:0 0 0 1px #343a36;position:relative}
+.header{background:var(--ivory);color:var(--ink);padding:19px 18px 15px}
+.brandrow{display:flex;align-items:center;gap:12px}
+.homeicon{width:48px;height:48px;border-radius:16px;background:#819a88;color:#fff;display:grid;place-items:center;font-size:25px}
+.brand{font-size:25px;font-weight:700;letter-spacing:-.5px}
+.tagline{font-size:13px;color:#68716b;margin-top:1px}
+.right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.who{border-radius:20px;background:#d4ead9;color:#21643a;padding:4px 11px;font-weight:650;font-size:13px;border:0;font-family:inherit}
+.welcome{display:flex;justify-content:space-between;align-items:center;margin-top:21px;font-size:16px}
+.date{font-size:13px;color:#68716b}
+.content{padding:18px 16px 30px}
+.viewtabs{display:flex;background:#202322;border-radius:30px;padding:4px;margin:0 0 17px;gap:4px}
+.viewtabs button{flex:1;border:0;background:transparent;color:#d9ded9;border-radius:24px;padding:9px 5px;font:inherit}
+.viewtabs button.active{background:#101312;color:#fff;font-weight:650}
+.period{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.period strong{font-size:17px}
+.period select{flex:1;min-width:0;background:transparent;color:#f0f2ee;border:1px solid #59605b;border-radius:24px;padding:9px 13px;font:inherit}
+.period select option{background:#303433}
+.card-light{background:var(--ivory);color:var(--ink);border-radius:18px;padding:17px;margin-bottom:18px}
+.card-title{font-size:15px;color:#344138}
+.big{font-size:30px;font-weight:750;letter-spacing:-.5px;margin:8px 0 2px}
+.sub{color:#69736c;font-size:13px}
+.rule{height:1px;background:#c9d0ca;margin:16px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats span{display:block;color:#6b756e;font-size:13px}
+.stats b{display:block;font-size:21px;margin-top:4px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}
+.sectionhead h3{margin:0;font-size:17px}
+.sectionhead small{color:#c6ccc7}
+.sectionhead button{background:transparent;border:0;color:#c6ccc7;font:inherit;padding:0}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.quick button{border:0;border-radius:16px;text-align:left;padding:15px;color:#fff;min-height:116px;font:inherit;background:var(--sage)}
+.quick button:nth-child(2){background:#050706}
+.quick .qicon{font-size:22px;color:#dbe9df}
+.quick b{display:block;font-size:17px;margin:10px 0 4px}
+.quick small{color:#e2e8e2}
+.balancehint{color:#5d685f;font-size:13px;margin-top:7px}
+.list{display:grid;gap:9px}
+.movement{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;text-align:left;width:100%}
+.dot{width:36px;height:36px;border-radius:12px;background:#3e5547;display:grid;place-items:center;color:#dce9df;flex:0 0 auto}
+.movement .desc{flex:1;min-width:0}
+.movement .desc>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movement small{display:block;color:#bbc3bc;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movement b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.positive{color:#a8d7b1}.negative{color:#f1c2b8}.neutral{color:#cfd6d0}
+.action{border:1px solid #64746a;background:#819a88;color:#fff;padding:10px 15px;border-radius:12px;font:inherit;font-weight:650}
+.secondary{background:transparent;color:#eef1eb;border:1px solid #5b625d}
+.danger{background:transparent;color:#f1c2b8;border:1px solid #6d5a57}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);background:#292c2bf2;backdrop-filter:blur(12px);border-top:1px solid #414744;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 5px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.bottom button{background:transparent;border:0;color:#d6dbd6;font:inherit;font-size:12px;display:grid;justify-items:center;gap:2px}
+.bottom button span{font-size:22px}
+.bottom button.active{color:var(--sage2)}
+.screen{display:none}.screen.active{display:block}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;gap:10px}
+.toolbar h2{font-size:21px;margin:0}
+.empty{color:#bdc5be;text-align:center;padding:25px 10px}
+.modalback{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modalback.open{display:flex}
+.modal{width:min(100%,560px);max-height:92vh;overflow:auto;background:#292e2b;border:1px solid #59625c;border-radius:22px 22px 0 0;padding:20px 18px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0008}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modalhead h2{font-size:20px;margin:0}
+.close{background:transparent;border:0;color:#f0f2ee;font-size:26px;font-family:inherit}
+.field{margin:13px 0}
+.field label{display:block;color:#e4e9e3;font-size:13px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:#3a403c;color:#f5f6f2;border:1px solid #68736b;border-radius:11px;padding:12px;font:inherit;outline:none}
+.field input::placeholder{color:#c2cbc3}
+.field select option{background:#303433}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices{display:flex;gap:8px}
+.choices label{flex:1;border:1px solid #647067;border-radius:11px;padding:10px;text-align:center;margin:0;color:#e8eee8;font-size:14px}
+.choices input{accent-color:#a9c1ae;margin-right:5px}
+.conditional{background:#333a35;border:1px solid #4f5b52;border-radius:13px;padding:12px;margin-top:9px}
+.hidden{display:none!important}
+.modalactions{display:flex;gap:9px;margin-top:18px}
+.modalactions button{flex:1}
+.notice{font-size:12px;color:#bdc8bf;margin-top:5px}
+.subnav{display:flex;gap:8px;margin-bottom:14px}
+.subnav button{flex:1;border:1px solid #56605a;background:transparent;color:#e6ebe6;border-radius:20px;padding:8px;font:inherit}
+.subnav button.active{background:#819a88;border-color:#819a88;color:#fff}
+.pill{display:inline-block;border:1px solid #66736a;border-radius:20px;padding:4px 9px;font-size:12px;color:#cdd8cf}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.filters select{background:transparent;color:#f0f2ee;border:1px solid #59605b;border-radius:24px;padding:9px 13px;font:inherit;min-width:0}
+.filters select option{background:#303433}
+.daygroup{color:#b6beb8;font-size:12.5px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.soon{border:1px dashed #56605a;border-radius:16px;padding:22px;text-align:center;color:#b9c2bb}
+textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:1px solid #68736b;border-radius:11px;padding:12px;font:13px/1.4 ui-monospace,monospace}
+@media(min-width:700px){body{padding:24px 0}.shell{border-radius:28px;overflow:hidden;min-height:calc(100vh - 48px)}.bottom{bottom:24px;border-radius:0 0 28px 28px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="header">
+  <div class="brandrow">
+    <div class="homeicon">⌂</div>
+    <div><div class="brand">OurHome</div><div class="tagline">Le vostre finanze, insieme.</div></div>
+    <div class="right"><button class="who" id="syncPill" title="Sincronizza adesso" style="background:#e4ece6;color:#3c5a46">↻</button><button class="who" id="whoBtn" title="Chi sta usando l'app">—</button></div>
+  </div>
+  <div class="welcome"><span>Benvenuti a casa ☀️</span><span class="date" id="todayLbl"></span></div>
+</header>
+<main class="content">
+<div id="storeWarn" class="conditional hidden" style="margin:0 0 16px"><b>I dati non vengono salvati.</b><div style="font-size:13px;margin-top:4px">Questo browser blocca l'archivio locale (anteprima o navigazione privata). Quello che inserisci sparisce chiudendo la pagina.</div></div>
+
+<section id="home" class="screen active">
+  <div class="viewtabs"><button class="active" data-homeview="shared">Condiviso</button><button data-homeview="personal">Personale</button></div>
+  <div id="home-shared"></div>
+  <div id="home-personal" class="hidden"></div>
+</section>
+
+<section id="movements" class="screen">
+  <div class="toolbar"><h2>Movimenti</h2><button class="action" id="newMov">＋ Nuovo</button></div>
+  <div class="subnav"><button class="active" data-movview="all">Tutti</button><button data-movview="shared">Condiviso</button><button data-movview="personal">Personale</button></div>
+  <div class="filters">
+    <select id="fPeriod"></select>
+    <select id="fType"><option value="">Tutti i tipi</option><option value="expense">Uscite</option><option value="income">Entrate</option><option value="settlement">Rimborsi</option></select>
+  </div>
+  <div id="movSummary" class="card-light" style="padding:14px 16px"></div>
+  <div id="movList"></div>
+</section>
+
+<section id="projects" class="screen">
+  <div class="toolbar"><h2>Progetti</h2></div>
+  <div class="soon"><b>Non ancora collegato.</b><div style="margin-top:7px;font-size:13.5px">Budget, accantonamenti e avanzamento arrivano dopo il nucleo movimenti.</div></div>
+</section>
+
+<section id="other" class="screen">
+  <div class="toolbar"><h2>Altro</h2></div>
+  <div class="list">
+    <button class="movement" id="openSettings"><div class="dot">⚙</div><div class="desc"><span>Impostazioni</span><small>Nomi, categorie, chi sei</small></div><span>›</span></button>
+    <button class="movement" id="openSync"><div class="dot">↻</div><div class="desc"><span>Sincronizzazione</span><small id="syncRowSub">Non configurata</small></div><span>›</span></button>
+    <button class="movement" id="openData"><div class="dot">▤</div><div class="desc"><span>Backup e trasferimento</span><small>Esporta, importa e unisci i dati</small></div><span>›</span></button>
+  </div>
+  <div class="sectionhead"><h3>In arrivo</h3></div>
+  <div class="list" style="opacity:.55">
+    <div class="movement"><div class="dot">♡</div><div class="desc"><span>Risparmi</span><small>Obiettivi e accantonamenti</small></div></div>
+    <div class="movement"><div class="dot">◷</div><div class="desc"><span>Previsioni</span><small>Entrate e uscite future</small></div></div>
+    <div class="movement"><div class="dot">↻</div><div class="desc"><span>Ricorrenze</span><small>Movimenti periodici</small></div></div>
+    <div class="movement"><div class="dot">▦</div><div class="desc"><span>Documenti e importazioni</span><small>Ricevute dalla posta</small></div></div>
+  </div>
+</section>
+
+</main>
+<nav class="bottom">
+  <button class="active" data-go="home"><span>⌂</span>Home</button>
+  <button data-go="movements"><span>⇄</span>Movimenti</button>
+  <button data-go="projects"><span>◎</span>Progetti</button>
+  <button data-go="other"><span>☰</span>Altro</button>
+</nav>
+</div>
+
+<!-- modale movimento -->
+<div class="modalback" id="movementModal"><div class="modal">
+  <div class="modalhead"><h2 id="movTitle">Nuovo movimento</h2><button class="close" data-close="movementModal">×</button></div>
+  <div class="field"><label>Tipo</label><div class="choices">
+    <label><input type="radio" name="type" value="expense" checked> Uscita</label>
+    <label><input type="radio" name="type" value="income"> Entrata</label>
+    <label><input type="radio" name="type" value="settlement"> Rimborso</label>
+  </div></div>
+  <div class="twocol">
+    <div class="field"><label>Descrizione</label><input id="m-desc" placeholder="Es. Spesa supermercato"></div>
+    <div class="field"><label>Importo (€)</label><input id="m-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="twocol">
+    <div class="field"><label id="m-payerLbl">Chi ha pagato?</label><select id="m-payer"></select></div>
+    <div class="field"><label>Data</label><input id="m-date" type="date"></div>
+  </div>
+  <div class="field" id="catField"><label>Categoria</label><select id="m-cat"></select></div>
+  <div class="field" id="scopeField"><label>Attribuzione</label><div class="choices">
+    <label><input type="radio" name="scope" value="shared" checked> Comune</label>
+    <label><input type="radio" name="scope" value="personal"> Personale</label>
+  </div></div>
+  <div id="sharedFields" class="conditional">
+    <div class="field" style="margin-top:0"><label>Ripartizione delle quote di competenza</label>
+      <div class="twocol">
+        <div><label id="shareLblA">Quota</label><input id="m-shareA" type="number" min="0" max="100" value="50" inputmode="numeric"></div>
+        <div><label id="shareLblB">Quota</label><input id="m-shareB" type="number" min="0" max="100" value="50" inputmode="numeric"></div>
+      </div>
+      <div class="notice" id="shareNote">Le quote devono sommare al 100%.</div>
+    </div>
+  </div>
+  <div id="personalFields" class="conditional hidden">
+    <div class="field" style="margin-top:0"><label>Chi è economicamente responsabile?</label><select id="m-owner"></select>
+      <div class="notice">Il pagatore e la persona responsabile sono dati distinti. Se pagate l'uno per l'altro, la differenza finisce nel saldo.</div>
+    </div>
+  </div>
+  <div id="settleNote" class="conditional hidden"><span style="color:#dfe9e0;font-size:13.5px">Un rimborso sposta solo denaro tra voi due per pareggiare il saldo. Non conta come entrata né come uscita.</span></div>
+  <div class="modalactions">
+    <button class="action danger hidden" id="m-del">Elimina</button>
+    <button class="action secondary" data-close="movementModal">Annulla</button>
+    <button class="action" id="m-save">Salva</button>
+  </div>
+</div></div>
+
+<!-- modale impostazioni -->
+<div class="modalback" id="settingsModal"><div class="modal">
+  <div class="modalhead"><h2>Impostazioni</h2><button class="close" data-close="settingsModal">×</button></div>
+  <div class="twocol">
+    <div class="field"><label>Nome persona A</label><input id="s-nameA"></div>
+    <div class="field"><label>Nome persona B</label><input id="s-nameB"></div>
+  </div>
+  <div class="field"><label>Su questo telefono sto usando l'app come</label><select id="s-me"></select>
+    <div class="notice">Scelta solo di questo dispositivo: non viene sincronizzata.</div>
+  </div>
+  <div class="field"><label>Categorie (una per riga)</label><textarea class="io" id="s-cats" style="min-height:150px"></textarea></div>
+  <div class="modalactions"><button class="action secondary" data-close="settingsModal">Annulla</button><button class="action" id="s-save">Salva</button></div>
+</div></div>
+
+<!-- modale sincronizzazione -->
+<div class="modalback" id="syncModal"><div class="modal">
+  <div class="modalhead"><h2>Sincronizzazione</h2><button class="close" data-close="syncModal">×</button></div>
+  <p class="notice" style="margin-top:0">I due telefoni si parlano attraverso uno script che gira nel Google di uno di voi e tiene un file su Drive. Stesso indirizzo e stesso token su entrambi i telefoni.</p>
+  <div class="field"><label>Indirizzo dello script (finisce con /exec)</label><input id="y-url" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></div>
+  <div class="field"><label>Token condiviso</label><input id="y-token" placeholder="la stringa messa nello script"></div>
+  <div id="y-state" class="conditional">Mai sincronizzato.</div>
+  <div class="modalactions"><button class="action secondary" data-close="syncModal">Chiudi</button><button class="action" id="y-save">Salva e sincronizza</button></div>
+</div></div>
+
+<!-- modale dati -->
+<div class="modalback" id="dataModal"><div class="modal">
+  <div class="modalhead"><h2>Backup e trasferimento</h2><button class="close" data-close="dataModal">×</button></div>
+  <p class="notice" style="margin-top:0">Questo è il formato che finirà sul file condiviso in Drive. Incollando i dati dell'altra persona vengono <b>uniti</b>, non sostituiti: per ogni movimento vince la versione modificata più di recente.</p>
+  <div class="field"><label>I tuoi dati</label><textarea class="io" id="d-out" readonly></textarea></div>
+  <div class="modalactions" style="margin-bottom:6px"><button class="action secondary" id="d-copy">Copia</button></div>
+  <div class="field"><label>Incolla qui i dati da unire</label><textarea class="io" id="d-in" placeholder='{"v":1,"mov":{…}}'></textarea></div>
+  <div class="modalactions"><button class="action secondary" data-close="dataModal">Chiudi</button><button class="action" id="d-merge">Unisci</button></div>
+</div></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   MODELLO DATI
+   Le persone sono "a" e "b" in modo assoluto: "io" e "l'altra"
+   sono solo etichette, perche' lo stesso archivio viene letto
+   da due telefoni diversi.
+   Ogni movimento porta i campi di sincronizzazione id/rev/del.
+   ============================================================ */
+var DEFAULT_CATS = ["Casa","Spesa","Bollette","Ristoranti & Bar","Trasporti","Salute","Shopping","Svago","Viaggi","Stipendio","Altro"];
+var TYPES = {expense:"Uscita", income:"Entrata", settlement:"Rimborso"};
+var ICON = {expense:"↘", income:"↗", settlement:"⇄"};
+var PERIODS = [["month","Questo mese"],["3m","Ultimi 3 mesi"],["year","Quest'anno"],["all","Da sempre"]];
+
+var DB = null;           // {v, rev, names:{a,b}, cats:[], mov:{id:rec}}
+var ME = "a";            // solo di questo dispositivo
+var UI = {screen:"home", homeview:"shared", movview:"all", period:"month", type:"", editing:null};
+
+function blank(){ return {v:1, rev:0, names:{a:"Persona A", b:"Persona B"}, cats:DEFAULT_CATS.slice(), mov:{}}; }
+function now(){ return Date.now(); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function el(id){ return document.getElementById(id); }
+function fmt(n){ try{ return new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(n)||0); }catch(e){ return (Number(n)||0).toFixed(2)+" €"; } }
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function today(){ return ymd(new Date()); }
+function isDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s); }
+function other(p){ return p==="a" ? "b" : "a"; }
+function nameOf(p){ return (DB.names && DB.names[p]) || (p==="a"?"A":"B"); }
+function youOr(p){ return p===ME ? "te" : nameOf(p); }
+
+/* ------------------------------------------------------------
+   IL CALCOLO CHE CONTA
+   delta(m) = di quanto il movimento sposta il saldo, misurato
+   come "quanto B deve ad A". Positivo = B in debito con A.
+
+   fracB = quota del movimento attribuita a B (0..1)
+     comune     -> dalle percentuali
+     personale  -> 1 se il responsabile e' B, altrimenti 0
+     rimborso   -> il beneficiario e' chi riceve, cioe' l'altro
+   Chi paga anticipa tutto: la parte non sua diventa credito.
+   ------------------------------------------------------------ */
+function fracB(m){
+  if(m.type==="settlement") return m.payer==="a" ? 1 : 0;
+  if(m.scope==="personal")  return m.owner==="b" ? 1 : 0;
+  var sa = Number(m.shareA); if(!isFinite(sa)) sa = 50;
+  return (100 - Math.max(0,Math.min(100,sa))) / 100;
+}
+function delta(m){
+  var amt = Number(m.amount)||0, fb = fracB(m);
+  var sign = (m.type==="income") ? -1 : 1;
+  return sign * (m.payer==="a" ? amt*fb : -amt*(1-fb));
+}
+/* quota di competenza di una persona, per i conti personali */
+function shareOf(m, p){
+  var amt = Number(m.amount)||0, fb = fracB(m);
+  return p==="b" ? amt*fb : amt*(1-fb);
+}
+function balance(list){ var t=0; list.forEach(function(m){ t += delta(m); }); return t; }
+
+/* ------------------------------------------------------------
+   ARCHIVIO LOCALE
+   shortcut: localStorage invece di IndexedDB, va bene fino a
+   qualche migliaio di movimenti; se il file supera ~2 MB
+   passare a IndexedDB senza toccare il modello.
+   ------------------------------------------------------------ */
+var KEY = "ourhome-v1", KEY_ME = "ourhome-me";
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    DB = raw ? JSON.parse(raw) : blank();
+    if(!DB || typeof DB!=="object" || !DB.mov) DB = blank();
+    if(!DB.names) DB.names = blank().names;
+    if(!DB.cats || !DB.cats.length) DB.cats = DEFAULT_CATS.slice();
+    ME = localStorage.getItem(KEY_ME) || "a";
+  }catch(e){ DB = blank(); ME = "a"; }
+}
+var canStore = (function(){ try{ localStorage.setItem("_probe","1"); localStorage.removeItem("_probe"); return true; }catch(e){ return false; } })();
+function save(){
+  if(!canStore) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ canStore = false; var w = el("storeWarn"); if(w) w.classList.remove("hidden"); }
+}
+function saveMe(){ try{ localStorage.setItem(KEY_ME, ME); }catch(e){} }
+
+/* unione di due archivi: per ogni id vince la revisione piu' recente */
+function merge(into, from){
+  var added=0, updated=0;
+  Object.keys(from.mov||{}).forEach(function(id){
+    var inc = from.mov[id], cur = into.mov[id];
+    if(!inc || typeof inc!=="object") return;
+    if(!cur){ into.mov[id] = inc; added++; }
+    else if((Number(inc.rev)||0) > (Number(cur.rev)||0)){ into.mov[id] = inc; updated++; }
+  });
+  if((Number(from.rev)||0) > (Number(into.rev)||0)){
+    if(from.names) into.names = from.names;
+    if(from.cats && from.cats.length) into.cats = from.cats;
+    into.rev = Number(from.rev)||0;
+  }
+  return {added:added, updated:updated};
+}
+
+function alive(){ return Object.keys(DB.mov).map(function(k){ return DB.mov[k]; }).filter(function(m){ return m && !m.del && isDate(m.date); }); }
+function putMov(m){ m.rev = now(); DB.mov[m.id] = m; save(); scheduleSync(); }
+function delMov(id){ if(!DB.mov[id]) return; DB.mov[id] = {id:id, rev:now(), del:true}; save(); scheduleSync(); }
+
+/* ------------------------------------------------------------ periodi */
+function periodStart(p){
+  var d = new Date();
+  if(p==="month") return ymd(new Date(d.getFullYear(), d.getMonth(), 1));
+  if(p==="3m")    return ymd(new Date(d.getFullYear(), d.getMonth()-2, 1));
+  if(p==="year")  return ymd(new Date(d.getFullYear(), 0, 1));
+  return "0000-01-01";
+}
+function inPeriod(m, p){ return m.date >= periodStart(p); }
+
+/* ============================================================ VISTE */
+function go(id){
+  UI.screen = id;
+  document.querySelectorAll(".screen").forEach(function(x){ x.classList.toggle("active", x.id===id); });
+  document.querySelectorAll(".bottom button").forEach(function(x){ x.classList.toggle("active", x.dataset.go===id); });
+  render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function render(){
+  el("todayLbl").textContent = new Date().toLocaleDateString("it-IT",{month:"long",year:"numeric"});
+  el("whoBtn").textContent = nameOf(ME);
+  if(UI.screen==="home") renderHome();
+  if(UI.screen==="movements") renderMovements();
+}
+
+function movRow(m, showScope){
+  var sign = m.type==="income" ? "+ " : (m.type==="settlement" ? "" : "− ");
+  var cls  = m.type==="income" ? "positive" : (m.type==="settlement" ? "neutral" : "negative");
+  var meta = [];
+  meta.push(m.date.split("-").reverse().join("/"));
+  if(showScope!==false) meta.push(m.type==="settlement" ? "Rimborso" : (m.scope==="shared" ? "Comune" : "Personale"));
+  if(m.type==="settlement") meta.push("Da " + youOr(m.payer) + " a " + youOr(other(m.payer)));
+  else meta.push((m.type==="income"?"Ricevuto da ":"Pagato da ") + youOr(m.payer));
+  return '<button class="movement" data-open="'+esc(m.id)+'"><div class="dot">'+ICON[m.type]+'</div>'+
+    '<div class="desc"><span>'+esc(m.desc||TYPES[m.type])+'</span><small>'+esc(meta.join(" · "))+'</small></div>'+
+    '<b class="'+cls+'">'+sign+esc(fmt(m.amount))+'</b></button>';
+}
+
+function renderHome(){
+  var all = alive();
+  var bal = balance(all);                   // quanto B deve ad A
+  var mine = ME==="a" ? bal : -bal;         // dal mio punto di vista
+  var last = all.slice().sort(function(x,y){ return y.date.localeCompare(x.date); })[0];
+  var state = Math.abs(mine) < 0.005 ? "Siete in pari" : (mine>0 ? "Sei a credito" : "Sei in debito");
+  var shared = all.filter(function(m){ return m.scope==="shared" || m.type==="settlement"; })
+                  .sort(function(x,y){ return y.date.localeCompare(x.date); }).slice(0,4);
+
+  el("home-shared").innerHTML =
+    '<div class="card-light"><div class="card-title">Il tuo bilancio complessivo</div>'+
+    '<div class="big '+(Math.abs(mine)<0.005?"":(mine>0?"":"negative"))+'" style="color:'+(Math.abs(mine)<0.005?"#26312b":(mine>0?"#2c7a4b":"#a4473c"))+'">'+
+      (Math.abs(mine)<0.005?"":(mine>0?"+ ":"− "))+esc(fmt(Math.abs(mine)))+'</div>'+
+    '<div class="sub">'+esc(state)+(Math.abs(mine)<0.005?"":" verso "+esc(nameOf(other(ME))))+'</div>'+
+    '<div class="balancehint">Saldo calcolato sulle spese condivise, sulle quote di competenza e sui rimborsi già registrati.</div>'+
+    '<div class="rule"></div><div class="stats">'+
+      '<div><span>Ultimo movimento</span><b>'+(last?esc(last.date.split("-").reverse().join("/")):"—")+'</b></div>'+
+      '<div><span>Movimenti</span><b>'+all.length+'</b></div>'+
+    '</div></div>'+
+    (Math.abs(mine)>=0.005 ? '<button class="action" id="settleBtn" style="width:100%;margin-bottom:18px">Registra un rimborso di '+esc(fmt(Math.abs(mine)))+'</button>' : "")+
+    '<div class="sectionhead"><h3>Ultimi movimenti condivisi</h3><button data-goto="movements">Vedi tutti →</button></div>'+
+    (shared.length ? '<div class="list">'+shared.map(function(m){return movRow(m);}).join("")+'</div>'
+                   : '<div class="empty">Ancora niente. Aggiungi il primo movimento.</div>');
+
+  var per = all.filter(function(m){ return inPeriod(m, UI.period) && m.type!=="settlement"; });
+  var inc = 0, out = 0;
+  per.forEach(function(m){ var q = shareOf(m, ME); if(m.type==="income") inc += q; else out += q; });
+  el("home-personal").innerHTML =
+    '<div class="period"><strong>Periodo</strong><select id="homePeriod">'+
+      PERIODS.map(function(p){ return '<option value="'+p[0]+'"'+(p[0]===UI.period?" selected":"")+">"+esc(p[1])+"</option>"; }).join("")+'</select></div>'+
+    '<div class="card-light"><div class="card-title">Il tuo andamento personale</div>'+
+    '<div class="stats" style="margin-top:14px">'+
+      '<div><span>Entrate</span><b style="color:#2c7a4b">'+esc(fmt(inc))+'</b></div>'+
+      '<div><span>Uscite</span><b>'+esc(fmt(out))+'</b></div>'+
+    '</div><div class="rule"></div><div class="card-title">Risparmio netto</div>'+
+    '<div class="big" style="color:'+(inc-out>=0?"#26312b":"#a4473c")+'">'+esc(fmt(inc-out))+'</div>'+
+    '<div class="sub">Conta solo la tua quota di competenza, non quello che hai anticipato.</div></div>'+
+    '<div class="sectionhead"><h3>Azioni rapide</h3><small>Le operazioni più frequenti</small></div>'+
+    '<div class="quick"><button data-new="1"><span class="qicon">⊕</span><b>Aggiungi movimento</b><small>Registra entrata o uscita</small></button>'+
+    '<button data-goto="movements"><span class="qicon">⇄</span><b>Tutti i movimenti</b><small>Cerca e filtra</small></button></div>';
+  wireDynamic();
+}
+
+function renderMovements(){
+  var list = alive().filter(function(m){
+    if(!inPeriod(m, UI.period)) return false;
+    if(UI.type && m.type!==UI.type) return false;
+    if(UI.movview==="shared")   return m.scope==="shared" || m.type==="settlement";
+    if(UI.movview==="personal") return m.scope==="personal";
+    return true;
+  }).sort(function(x,y){ return y.date.localeCompare(x.date) || (y.rev||0)-(x.rev||0); });
+
+  var inc=0, out=0;
+  list.forEach(function(m){ if(m.type==="settlement") return; var q = shareOf(m, ME); if(m.type==="income") inc+=q; else out+=q; });
+  el("movSummary").innerHTML = '<div class="stats">'+
+    '<div><span>Tue entrate</span><b style="color:#2c7a4b">'+esc(fmt(inc))+'</b></div>'+
+    '<div><span>Tue uscite</span><b>'+esc(fmt(out))+'</b></div></div>';
+
+  var html = "", lastMonth = "";
+  list.forEach(function(m){
+    var mo = m.date.slice(0,7);
+    if(mo !== lastMonth){
+      if(lastMonth) html += "</div>";
+      var d = new Date(+mo.slice(0,4), +mo.slice(5,7)-1, 1);
+      html += '<div class="daygroup">'+esc(d.toLocaleDateString("it-IT",{month:"long",year:"numeric"}))+'</div><div class="list">';
+      lastMonth = mo;
+    }
+    html += movRow(m);
+  });
+  if(lastMonth) html += "</div>";
+  el("movList").innerHTML = list.length ? html : '<div class="empty">Nessun movimento con questi filtri.</div>';
+  wireDynamic();
+}
+
+/* ============================================================ MODALE MOVIMENTO */
+function openModal(id){ el(id).classList.add("open"); }
+function closeModal(id){ el(id).classList.remove("open"); }
+
+function fillPeople(sel, val){
+  sel.innerHTML = ["a","b"].map(function(p){
+    return '<option value="'+p+'"'+(p===val?" selected":"")+">"+esc(p===ME ? nameOf(p)+" (tu)" : nameOf(p))+"</option>";
+  }).join("");
+}
+function movForm(){
+  return {
+    type:   (document.querySelector('input[name=type]:checked')||{}).value || "expense",
+    scope:  (document.querySelector('input[name=scope]:checked')||{}).value || "shared",
+    desc:   el("m-desc").value.trim(),
+    amount: Number(el("m-amount").value),
+    payer:  el("m-payer").value,
+    date:   el("m-date").value,
+    cat:    el("m-cat").value,
+    shareA: Number(el("m-shareA").value),
+    owner:  el("m-owner").value
+  };
+}
+function refreshMovUI(){
+  var f = movForm(), settle = f.type==="settlement", shared = f.scope==="shared";
+  el("scopeField").classList.toggle("hidden", settle);
+  el("catField").classList.toggle("hidden", settle);
+  el("sharedFields").classList.toggle("hidden", settle || !shared);
+  el("personalFields").classList.toggle("hidden", settle || shared);
+  el("settleNote").classList.toggle("hidden", !settle);
+  el("m-payerLbl").textContent = settle ? "Chi versa i soldi?" : (f.type==="income" ? "Chi ha ricevuto?" : "Chi ha pagato?");
+  el("shareLblA").textContent = "Quota " + (ME==="a" ? "tua" : nameOf("a")) + " (%)";
+  el("shareLblB").textContent = "Quota " + (ME==="b" ? "tua" : nameOf("b")) + " (%)";
+  var sum = (Number(el("m-shareA").value)||0) + (Number(el("m-shareB").value)||0);
+  el("shareNote").textContent = sum===100 ? "Ripartizione corretta: 100%." : "Le quote devono sommare al 100% (ora "+sum+"%).";
+}
+function openMovement(id){
+  var m = id ? DB.mov[id] : null;
+  UI.editing = id || null;
+  el("movTitle").textContent = m ? "Modifica movimento" : "Nuovo movimento";
+  el("m-del").classList.toggle("hidden", !m);
+  document.querySelectorAll('input[name=type]').forEach(function(r){ r.checked = r.value === (m ? m.type : "expense"); });
+  document.querySelectorAll('input[name=scope]').forEach(function(r){ r.checked = r.value === (m ? (m.scope||"shared") : "shared"); });
+  el("m-desc").value = m ? (m.desc||"") : "";
+  el("m-amount").value = m ? m.amount : "";
+  el("m-date").value = m ? m.date : today();
+  el("m-cat").innerHTML = DB.cats.map(function(c){ return "<option"+(m&&m.cat===c?" selected":"")+">"+esc(c)+"</option>"; }).join("");
+  fillPeople(el("m-payer"), m ? m.payer : ME);
+  fillPeople(el("m-owner"), m ? (m.owner||ME) : ME);
+  var sa = m && m.shareA!=null ? m.shareA : 50;
+  el("m-shareA").value = sa; el("m-shareB").value = 100 - sa;
+  refreshMovUI();
+  openModal("movementModal");
+}
+function saveMovement(){
+  var f = movForm();
+  if(f.type!=="settlement" && !f.desc) return alert("Inserisci una descrizione.");
+  if(!(f.amount > 0)) return alert("Inserisci un importo maggiore di zero.");
+  if(!isDate(f.date)) return alert("Inserisci una data valida.");
+  if(f.type!=="settlement" && f.scope==="shared"){
+    var sum = (Number(el("m-shareA").value)||0) + (Number(el("m-shareB").value)||0);
+    if(sum !== 100) return alert("Le quote devono sommare al 100%.");
+  }
+  if(f.type==="settlement" && f.payer === undefined) return;
+  var m = UI.editing ? Object.assign({}, DB.mov[UI.editing]) : {id:uid()};
+  m.del = false;
+  m.type = f.type;
+  m.date = f.date;
+  m.amount = Math.abs(f.amount);
+  m.payer = f.payer;
+  if(f.type==="settlement"){
+    m.desc = f.desc || "Rimborso";
+    m.scope = "shared"; m.cat = ""; m.shareA = null; m.owner = null;
+  } else {
+    m.desc = f.desc; m.cat = f.cat; m.scope = f.scope;
+    m.shareA = f.scope==="shared" ? Math.max(0,Math.min(100,f.shareA)) : null;
+    m.owner  = f.scope==="personal" ? f.owner : null;
+  }
+  putMov(m);
+  closeModal("movementModal");
+  render();
+}
+
+/* ============================================================ EVENTI */
+function wireDynamic(){
+  document.querySelectorAll("[data-open]").forEach(function(b){ b.onclick = function(){ openMovement(b.dataset.open); }; });
+  document.querySelectorAll("[data-goto]").forEach(function(b){ b.onclick = function(){ go(b.dataset.goto); }; });
+  document.querySelectorAll("[data-new]").forEach(function(b){ b.onclick = function(){ openMovement(null); }; });
+  var hp = el("homePeriod"); if(hp) hp.onchange = function(){ UI.period = hp.value; render(); };
+  var sb = el("settleBtn");
+  if(sb) sb.onclick = function(){
+    var bal = balance(alive()), mine = ME==="a" ? bal : -bal;
+    openMovement(null);
+    document.querySelector('input[name=type][value=settlement]').checked = true;
+    el("m-amount").value = Math.abs(mine).toFixed(2);
+    // chi è in debito versa
+    fillPeople(el("m-payer"), mine > 0 ? other(ME) : ME);
+    refreshMovUI();
+  };
+}
+document.querySelectorAll(".bottom button").forEach(function(b){ b.onclick = function(){ go(b.dataset.go); }; });
+document.querySelectorAll("[data-homeview]").forEach(function(b){ b.onclick = function(){
+  UI.homeview = b.dataset.homeview;
+  document.querySelectorAll("[data-homeview]").forEach(function(x){ x.classList.toggle("active", x===b); });
+  el("home-shared").classList.toggle("hidden", UI.homeview!=="shared");
+  el("home-personal").classList.toggle("hidden", UI.homeview!=="personal");
+}; });
+document.querySelectorAll("[data-movview]").forEach(function(b){ b.onclick = function(){
+  UI.movview = b.dataset.movview;
+  document.querySelectorAll("[data-movview]").forEach(function(x){ x.classList.toggle("active", x===b); });
+  renderMovements();
+}; });
+document.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ closeModal(b.dataset.close); }; });
+document.querySelectorAll(".modalback").forEach(function(mb){ mb.onclick = function(ev){ if(ev.target===mb) closeModal(mb.id); }; });
+el("newMov").onclick = function(){ openMovement(null); };
+el("m-save").onclick = saveMovement;
+el("m-del").onclick = function(){
+  if(!UI.editing) return;
+  if(!confirm("Eliminare questo movimento?")) return;
+  delMov(UI.editing); closeModal("movementModal"); render();
+};
+document.querySelectorAll('input[name=type],input[name=scope]').forEach(function(r){ r.onchange = refreshMovUI; });
+el("m-shareA").oninput = function(){ el("m-shareB").value = 100 - (Number(el("m-shareA").value)||0); refreshMovUI(); };
+el("m-shareB").oninput = function(){ el("m-shareA").value = 100 - (Number(el("m-shareB").value)||0); refreshMovUI(); };
+el("fType").onchange = function(){ UI.type = el("fType").value; renderMovements(); };
+el("whoBtn").onclick = function(){ openSettings(); };
+el("openSettings").onclick = function(){ openSettings(); };
+el("openData").onclick = function(){ openData(); };
+el("openSync").onclick = function(){ openSync(); };
+el("syncPill").onclick = function(){ if(!SYNC.url) openSync(); else syncNow(false); };
+el("y-save").onclick = function(){
+  SYNC.url = el("y-url").value.trim();
+  SYNC.token = el("y-token").value.trim();
+  saveSync(); syncLabel("");
+  closeModal("syncModal");
+  if(SYNC.url) syncNow(false);
+};
+
+function openSettings(){
+  el("s-nameA").value = nameOf("a");
+  el("s-nameB").value = nameOf("b");
+  el("s-me").innerHTML = ["a","b"].map(function(p){ return '<option value="'+p+'"'+(p===ME?" selected":"")+">"+esc(nameOf(p))+"</option>"; }).join("");
+  el("s-cats").value = DB.cats.join("\n");
+  openModal("settingsModal");
+}
+el("s-save").onclick = function(){
+  DB.names = {a: el("s-nameA").value.trim()||"A", b: el("s-nameB").value.trim()||"B"};
+  var c = el("s-cats").value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
+  if(c.length) DB.cats = c;
+  DB.rev = now();
+  ME = el("s-me").value; saveMe(); save();
+  closeModal("settingsModal"); render();
+};
+
+/* ============================================================ SINCRONIZZAZIONE
+   Scambio di stato completo: mando tutto, lo script unisce e mi
+   restituisce l'unione. Nessun cursore da tenere allineato, e una
+   sincronizzazione persa non lascia buchi: la successiva recupera.
+   ============================================================ */
+var SYNC = {url:"", token:"", last:0, busy:false, timer:null};
+var KEY_SYNC = "ourhome-sync";
+function loadSync(){
+  try{ var o = JSON.parse(localStorage.getItem(KEY_SYNC)||"{}"); SYNC.url = o.url||""; SYNC.token = o.token||""; SYNC.last = o.last||0; }catch(e){}
+}
+function saveSync(){ try{ localStorage.setItem(KEY_SYNC, JSON.stringify({url:SYNC.url, token:SYNC.token, last:SYNC.last})); }catch(e){} }
+function syncLabel(txt, bad){
+  var pill = el("syncPill");
+  if(pill){ pill.textContent = txt || "↻"; pill.style.background = bad ? "#f3d9d4" : "#e4ece6"; pill.style.color = bad ? "#8a3a2e" : "#3c5a46"; }
+  var sub = el("syncRowSub");
+  if(sub) sub.textContent = !SYNC.url ? "Non configurata" : (bad ? "Ultimo tentativo fallito" : (SYNC.last ? "Ultima: "+new Date(SYNC.last).toLocaleString("it-IT") : "Mai sincronizzato"));
+}
+function scheduleSync(){
+  if(!SYNC.url) return;
+  clearTimeout(SYNC.timer);
+  SYNC.timer = setTimeout(function(){ syncNow(true); }, 4000);
+}
+function syncNow(silent){
+  if(!SYNC.url){ if(!silent) alert("Imposta prima indirizzo e token."); return Promise.resolve(false); }
+  if(SYNC.busy) return Promise.resolve(false);
+  SYNC.busy = true; syncLabel("…");
+  return fetch(SYNC.url, {
+    method:"POST", redirect:"follow",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},   // text/plain evita il preflight, che Apps Script non gestisce
+    body: JSON.stringify({token:SYNC.token, db:{v:1, rev:DB.rev, names:DB.names, cats:DB.cats, mov:DB.mov}})
+  }).then(function(r){ return r.text(); }).then(function(t){
+    var j;
+    try{ j = JSON.parse(t); }catch(e){ throw new Error("Risposta non valida: lo script ha risposto con una pagina, non con dati. Controlla che la distribuzione sia \"Chiunque\" e che l'indirizzo finisca con /exec."); }
+    if(j.error) throw new Error(j.error==="token" ? "Token rifiutato: deve essere identico a quello dentro lo script." : j.error);
+    if(!j.db || !j.db.mov) throw new Error("Lo script non ha restituito dati.");
+    merge(DB, j.db); save();
+    SYNC.last = Date.now(); saveSync(); syncLabel("");
+    render();
+    return true;
+  }).catch(function(e){
+    syncLabel("!", true);
+    if(!silent) alert("Sincronizzazione fallita. " + e.message + "  —  Se l'app e' aperta dentro l'anteprima di claude.ai le chiamate di rete sono bloccate: serve l'app ospitata, o aperta direttamente dal file.");
+    return false;
+  }).then(function(r){ SYNC.busy = false; return r; });
+}
+function openSync(){
+  el("y-url").value = SYNC.url;
+  el("y-token").value = SYNC.token;
+  el("y-state").textContent = SYNC.last ? ("Ultima sincronizzazione: "+new Date(SYNC.last).toLocaleString("it-IT")) : "Mai sincronizzato.";
+  openModal("syncModal");
+}
+
+function openData(){
+  el("d-out").value = JSON.stringify({v:1, rev:DB.rev, names:DB.names, cats:DB.cats, mov:DB.mov});
+  el("d-in").value = "";
+  openModal("dataModal");
+}
+el("d-copy").onclick = function(){
+  navigator.clipboard.writeText(el("d-out").value).then(function(){ alert("Copiato."); }, function(){ alert("Copia non consentita: seleziona il testo a mano."); });
+};
+el("d-merge").onclick = function(){
+  var raw = el("d-in").value.trim();
+  if(!raw) return alert("Incolla i dati da unire.");
+  var inc;
+  try{ inc = JSON.parse(raw); }catch(e){ return alert("Non è un JSON valido."); }
+  if(!inc || typeof inc!=="object" || !inc.mov) return alert("Formato non riconosciuto.");
+  var r = merge(DB, inc);
+  save(); closeModal("dataModal"); render();
+  alert("Uniti: "+r.added+" nuovi, "+r.updated+" aggiornati.");
+};
+
+/* ============================================================ AVVIO */
+load();
+if(!canStore) el("storeWarn").classList.remove("hidden");
+el("fPeriod").innerHTML = PERIODS.map(function(p){ return '<option value="'+p[0]+'"'+(p[0]===UI.period?" selected":"")+">"+esc(p[1])+"</option>"; }).join("");
+el("fPeriod").onchange = function(){ UI.period = el("fPeriod").value; renderMovements(); };
+el("m-date").value = today();
+loadSync();
+render();
+syncLabel("");
+if(SYNC.url) syncNow(true);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && SYNC.url) syncNow(true); });
+if("serviceWorker" in navigator && location.protocol.slice(0,4) === "http"){
+  navigator.serviceWorker.register("./sw.js").catch(function(){});
+}
+
+/* ============================================================ AUTOCONTROLLO
+   Il saldo e' la parte che non puo' sbagliare: lo verifico a ogni avvio.
+   ============================================================ */
+(function selfTest(){
+  function t(m){ return Object.assign({type:"expense", scope:"shared", shareA:50, payer:"a", amount:100}, m); }
+  var cases = [
+    // [movimento, quanto B deve ad A]
+    [t({}),                                                    50,  "comune 50/50 pagata da A"],
+    [t({payer:"b"}),                                           -50, "comune 50/50 pagata da B"],
+    [t({shareA:70}),                                            30, "comune 70/30 pagata da A"],
+    [t({shareA:70, payer:"b"}),                                -70, "comune 70/30 pagata da B"],
+    [t({scope:"personal", owner:"a"}),                           0, "personale di A pagata da A"],
+    [t({scope:"personal", owner:"b"}),                         100, "personale di B pagata da A"],
+    [t({scope:"personal", owner:"a", payer:"b"}),              -100,"personale di A pagata da B"],
+    [t({scope:"personal", owner:"b", payer:"b"}),                0, "personale di B pagata da B"],
+    [t({type:"income"}),                                       -50, "entrata comune incassata da A"],
+    [t({type:"income", payer:"b"}),                             50, "entrata comune incassata da B"],
+    [t({type:"income", scope:"personal", owner:"a"}),            0, "entrata personale di A incassata da A"],
+    [t({type:"settlement", payer:"a"}),                        100, "A versa 100 a B"],
+    [t({type:"settlement", payer:"b"}),                       -100, "B versa 100 ad A"]
+  ];
+  var bad = cases.filter(function(c){ return Math.abs(delta(c[0]) - c[1]) > 1e-9; });
+  if(bad.length) console.error("OurHome: autocontrollo saldo FALLITO", bad.map(function(c){ return c[2]+" → atteso "+c[1]+", ottenuto "+delta(c[0]); }));
+  // un debito seguito dal rimborso pari deve azzerare il saldo
+  var seq = [t({}), t({type:"settlement", payer:"b", amount:50})];
+  if(Math.abs(balance(seq)) > 1e-9) console.error("OurHome: il rimborso non azzera il saldo", balance(seq));
+  // l'unione tiene la revisione piu' recente
+  var A = {rev:0, mov:{x:{id:"x", rev:1, amount:10}}}, B2 = {rev:0, mov:{x:{id:"x", rev:2, amount:20}, y:{id:"y", rev:1, amount:5}}};
+  merge(A, B2);
+  if(A.mov.x.amount!==20 || !A.mov.y) console.error("OurHome: unione dati FALLITA", A);
+})();
+</script>
+</body>
+</html>

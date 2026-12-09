@@ -1,0 +1,85 @@
+# OurHome
+
+Le finanze di due persone che vivono insieme: movimenti condivisi e personali,
+quote di competenza, saldo di chi deve cosa a chi.
+
+App a pagina singola, senza build e senza dipendenze. I dati stanno sul telefono
+e si sincronizzano attraverso uno script che gira su Google e tiene un file su Drive.
+
+## File
+
+| File | Cosa fa |
+|---|---|
+| `index.html` | tutta l'app: interfaccia, modello dati, calcolo del saldo |
+| `ourhome-sync.gs` | lo script da incollare su Apps Script, con le istruzioni in cima |
+| `manifest.webmanifest`, `sw.js`, `icon-*.png` | quello che serve per installarla come app sul telefono |
+
+## Pubblicare su GitHub Pages
+
+```powershell
+gh repo create ourhome --public --source . --push
+```
+
+Poi nel repository: **Settings → Pages → Source: Deploy from a branch → main / (root)**.
+Dopo un minuto l'app è su `https://<tuo-utente>.github.io/ourhome/`.
+
+Il repository va **pubblico**: GitHub Pages sui repository privati richiede un piano a
+pagamento. Nel codice non c'è niente di segreto — indirizzo dello script e token si
+inseriscono dentro l'app e restano nel telefono.
+
+> **Non committare mai il token vero dentro `ourhome-sync.gs`.** Quel valore va
+> cambiato nell'editor di Apps Script, non nel file qui. In un repository pubblico
+> chiunque lo leggerebbe, e il token è l'unica cosa che protegge i vostri dati.
+
+## Sincronizzazione
+
+Istruzioni complete in cima a `ourhome-sync.gs`. In breve:
+
+1. script.google.com → nuovo progetto → incolla il file.
+2. Cambia `TOKEN` con una stringa lunga a caso.
+3. Esegui `setup` (autorizza l'accesso al tuo Drive) e poi `testMerge` (deve loggare `OK`).
+4. Distribuisci → App web → *Esegui come: Io*, *Chi ha accesso: Chiunque* → copia l'URL `/exec`.
+5. Nell'app: **Altro → Sincronizzazione**, incolla URL e token. Stessi valori sui due telefoni.
+
+Dopo ogni modifica allo script serve una **nuova distribuzione**, altrimenti l'app
+continua a parlare con la versione vecchia.
+
+Come funziona: scambio di stato completo a ogni sincronizzazione. Il telefono manda
+tutto, lo script unisce nel file e restituisce l'unione, il telefono unisce a sua volta.
+Per ogni movimento vince la revisione più recente; le cancellazioni viaggiano come
+lapidi, quindi quello che cancelli non resuscita al giro dopo. Una sincronizzazione
+persa non lascia buchi: la successiva recupera.
+
+L'app sincronizza all'apertura, quando torna in primo piano e qualche secondo dopo
+ogni modifica. Il pulsante **↻** in alto la forza a mano.
+
+## Installare sul telefono
+
+Android, Chrome: apri l'indirizzo → menu **⋮** → *Installa app* (o *Aggiungi a schermata Home*).
+Poi **Altro → Impostazioni** per mettere i due nomi e dire chi sei su quel telefono.
+
+## Modello dati
+
+Le due persone sono `a` e `b` in modo assoluto: "io" e "l'altra persona" sono solo
+etichette a schermo, perché lo stesso archivio viene letto da due telefoni diversi.
+
+Ogni movimento:
+
+```js
+{ id, rev, del,                       // sincronizzazione: id stabile, revisione, lapide
+  type: "expense"|"income"|"settlement",
+  date: "YYYY-MM-DD", desc, amount, cat,
+  scope: "shared"|"personal",
+  payer: "a"|"b",                     // chi ha tirato fuori i soldi
+  shareA: 0..100,                     // solo se condiviso: quota di competenza di A
+  owner: "a"|"b" }                    // solo se personale: chi e' responsabile
+```
+
+Il saldo lo calcola `delta()`: chi paga anticipa l'intero importo, la parte che non gli
+compete diventa credito. Un rimborso è un movimento la cui competenza è al 100% di chi
+riceve. All'avvio l'app verifica il calcolo su 13 casi e protesta in console se sbaglia.
+
+## Cosa manca
+
+Progetti, Risparmi, Previsioni, Ricorrenze e l'importazione delle ricevute dalla posta.
+Nella barra in basso sono segnaposto dichiarati.
