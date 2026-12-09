@@ -63,8 +63,6 @@ Poi **Altro → Impostazioni** per mettere i due nomi e dire chi sei su quel tel
 Le due persone sono `a` e `b` in modo assoluto: "io" e "l'altra persona" sono solo
 etichette a schermo, perché lo stesso archivio viene letto da due telefoni diversi.
 
-Ogni movimento:
-
 Due insiemi di record si sincronizzano con la stessa regola: `mov` e `prj`.
 
 ```js
