@@ -175,7 +175,7 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
     <div class="field"><label>Importo (€)</label><input id="m-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
   </div>
   <div class="twocol">
-    <div class="field"><label id="m-payerLbl">Chi ha pagato?</label><select id="m-payer"></select></div>
+    <div class="field"><label id="m-payerLbl">Chi paga?</label><select id="m-payer"></select></div>
     <div class="field"><label>Data</label><input id="m-date" type="date"></div>
   </div>
   <div class="field" id="catField"><label>Categoria</label><select id="m-cat"></select></div>
@@ -193,8 +193,8 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
     </div>
   </div>
   <div id="personalFields" class="conditional hidden">
-    <div class="field" style="margin-top:0"><label>Chi è economicamente responsabile?</label><select id="m-owner"></select>
-      <div class="notice">Il pagatore e la persona responsabile sono dati distinti. Se pagate l'uno per l'altro, la differenza finisce nel saldo.</div>
+    <div class="field" style="margin-top:0"><label>Di chi è?</label><select id="m-owner"></select>
+      <div class="notice">Chi paga e di chi è sono due cose diverse. Se paghi una cosa sua, o lei una tua, la differenza finisce nel saldo.</div>
     </div>
   </div>
   <div id="settleNote" class="conditional hidden"><span style="color:#dfe9e0;font-size:13.5px">Un rimborso sposta solo denaro tra voi due per pareggiare il saldo. Non conta come entrata né come uscita.</span></div>
@@ -487,7 +487,7 @@ function refreshMovUI(){
   el("sharedFields").classList.toggle("hidden", settle || !shared);
   el("personalFields").classList.toggle("hidden", settle || shared);
   el("settleNote").classList.toggle("hidden", !settle);
-  el("m-payerLbl").textContent = settle ? "Chi versa i soldi?" : (f.type==="income" ? "Chi ha ricevuto?" : "Chi ha pagato?");
+  el("m-payerLbl").textContent = settle ? "Chi versa i soldi?" : (f.type==="income" ? "Chi incassa?" : "Chi paga?");
   el("shareLblA").textContent = "Quota " + (ME==="a" ? "tua" : nameOf("a")) + " (%)";
   el("shareLblB").textContent = "Quota " + (ME==="b" ? "tua" : nameOf("b")) + " (%)";
   var sum = (Number(el("m-shareA").value)||0) + (Number(el("m-shareB").value)||0);
