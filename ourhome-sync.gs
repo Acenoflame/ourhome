@@ -85,7 +85,7 @@ function getFile() {
 }
 
 function blank() {
-  return { v: 1, rev: 0, names: { a: 'Persona A', b: 'Persona B' }, cats: [], mov: {} };
+  return { v: 1, rev: 0, names: { a: 'Persona A', b: 'Persona B' }, cats: [], mov: {}, prj: {} };
 }
 
 function readDb(file) {
@@ -94,6 +94,7 @@ function readDb(file) {
     if (!db || typeof db !== 'object' || !db.mov) return blank();
     if (!db.names) db.names = blank().names;
     if (!db.cats) db.cats = [];
+    if (!db.prj) db.prj = {};
     return db;
   } catch (e) {
     // un file illeggibile non deve cancellare i dati dei telefoni:
@@ -102,15 +103,22 @@ function readDb(file) {
   }
 }
 
-/** Stessa regola del client: per ogni movimento vince la revisione piu' recente. */
+/** Stessa regola del client: per ogni record vince la revisione piu' recente.
+    Due insiemi: mov (movimenti) e prj (progetti). */
 function merge(into, from) {
   var added = 0, updated = 0;
-  var ids = Object.keys(from.mov || {});
-  for (var i = 0; i < ids.length; i++) {
-    var id = ids[i], inc = from.mov[id], cur = into.mov[id];
-    if (!inc || typeof inc !== 'object') continue;
-    if (!cur) { into.mov[id] = inc; added++; }
-    else if ((Number(inc.rev) || 0) > (Number(cur.rev) || 0)) { into.mov[id] = inc; updated++; }
+  var colls = ['mov', 'prj'];
+  for (var c = 0; c < colls.length; c++) {
+    var k = colls[c];
+    if (!into[k]) into[k] = {};
+    var src = from[k] || {};
+    var ids = Object.keys(src);
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i], inc = src[id], cur = into[k][id];
+      if (!inc || typeof inc !== 'object') continue;
+      if (!cur) { into[k][id] = inc; added++; }
+      else if ((Number(inc.rev) || 0) > (Number(cur.rev) || 0)) { into[k][id] = inc; updated++; }
+    }
   }
   if ((Number(from.rev) || 0) > (Number(into.rev) || 0)) {
     if (from.names) into.names = from.names;
@@ -122,15 +130,15 @@ function merge(into, from) {
 
 /** Controllo che la fusione si comporti come deve. Eseguila a mano. */
 function testMerge() {
-  var a = { rev: 1, names: { a: 'X', b: 'Y' }, cats: ['uno'], mov: { m1: { id: 'm1', rev: 5, amount: 10 } } };
+  var a = { rev: 1, names: { a: 'X', b: 'Y' }, cats: ['uno'], mov: { m1: { id: 'm1', rev: 5, amount: 10 } }, prj: {} };
   var b = { rev: 2, names: { a: 'P', b: 'Q' }, cats: ['due'], mov: {
     m1: { id: 'm1', rev: 9, amount: 99 },   // piu' recente: deve vincere
     m2: { id: 'm2', rev: 1, amount: 7 },    // nuovo: deve entrare
     m3: { id: 'm3', rev: 3, del: true }     // cancellazione: deve entrare come tombstone
-  } };
+  }, prj: { p1: { id: 'p1', rev: 1, name: 'Bagno' } } };
   var r = merge(a, b);
-  var ok = a.mov.m1.amount === 99 && a.mov.m2 && a.mov.m3.del === true &&
-           a.names.a === 'P' && a.cats[0] === 'due' && r.added === 2 && r.updated === 1;
+  var ok = a.mov.m1.amount === 99 && a.mov.m2 && a.mov.m3.del === true && a.prj.p1 &&
+           a.names.a === 'P' && a.cats[0] === 'due' && r.added === 3 && r.updated === 1;
   // la revisione piu' vecchia non deve sovrascrivere la piu' nuova
   merge(a, { rev: 0, mov: { m1: { id: 'm1', rev: 2, amount: 1 } } });
   ok = ok && a.mov.m1.amount === 99;

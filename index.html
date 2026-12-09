@@ -81,8 +81,8 @@ body{margin:0;background:#101211;color:#f1f3ef;font:15px/1.45 Inter,ui-sans-seri
 .field input::placeholder{color:#c2cbc3}
 .field select option{background:#303433}
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.choices{display:flex;gap:8px}
-.choices label{flex:1;border:1px solid #647067;border-radius:11px;padding:10px;text-align:center;margin:0;color:#e8eee8;font-size:14px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices label{flex:1 1 44%;border:1px solid #647067;border-radius:11px;padding:10px;text-align:center;margin:0;color:#e8eee8;font-size:14px}
 .choices input{accent-color:#a9c1ae;margin-right:5px}
 .conditional{background:#333a35;border:1px solid #4f5b52;border-radius:13px;padding:12px;margin-top:9px}
 .hidden{display:none!important}
@@ -93,6 +93,20 @@ body{margin:0;background:#101211;color:#f1f3ef;font:15px/1.45 Inter,ui-sans-seri
 .subnav button{flex:1;border:1px solid #56605a;background:transparent;color:#e6ebe6;border-radius:20px;padding:8px;font:inherit}
 .subnav button.active{background:#819a88;border-color:#819a88;color:#fff}
 .pill{display:inline-block;border:1px solid #66736a;border-radius:20px;padding:4px 9px;font-size:12px;color:#cdd8cf}
+.project{border:1px solid #515854;border-radius:16px;padding:15px;margin-bottom:12px}
+.projecttop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.project h4{font-size:16px;margin:0}
+.status{background:#163b28;color:#6fe28d;border-radius:18px;padding:3px 9px;font-size:12px;white-space:nowrap}
+.amount{font-size:25px;font-weight:700;margin:13px 0 6px}
+.progress{height:9px;background:#171b19;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--sage2);border-radius:20px}
+.progress i.over{background:#e2a79b}
+.projectmeta{color:#d1d6d2;font-size:13px}
+.projectrows{display:grid;gap:9px;margin-top:18px}
+.projectrows div{display:flex;justify-content:space-between;color:#d4d9d4}
+.projectrows b{color:#fff;font-variant-numeric:tabular-nums}
+.prjbtns{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.prjbtns button{flex:1 1 auto;padding:9px 12px;font-size:14px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
 .filters select{background:transparent;color:#f0f2ee;border:1px solid #59605b;border-radius:24px;padding:9px 13px;font:inherit;min-width:0}
 .filters select option{background:#303433}
@@ -133,8 +147,8 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
 </section>
 
 <section id="projects" class="screen">
-  <div class="toolbar"><h2>Progetti</h2></div>
-  <div class="soon"><b>Non ancora collegato.</b><div style="margin-top:7px;font-size:13.5px">Budget, accantonamenti e avanzamento arrivano dopo il nucleo movimenti.</div></div>
+  <div class="toolbar"><h2>Progetti</h2><button class="action" id="newPrj">＋ Nuovo</button></div>
+  <div id="prjList"></div>
 </section>
 
 <section id="other" class="screen">
@@ -169,6 +183,7 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
     <label><input type="radio" name="type" value="expense" checked> Uscita</label>
     <label><input type="radio" name="type" value="income"> Entrata</label>
     <label><input type="radio" name="type" value="settlement"> Rimborso</label>
+    <label><input type="radio" name="type" value="allocation"> Accantonamento</label>
   </div></div>
   <div class="twocol">
     <div class="field"><label>Descrizione</label><input id="m-desc" placeholder="Es. Spesa supermercato"></div>
@@ -179,6 +194,7 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
     <div class="field"><label>Data</label><input id="m-date" type="date"></div>
   </div>
   <div class="field" id="catField"><label>Categoria</label><select id="m-cat"></select></div>
+  <div class="field" id="prjField"><label id="m-prjLbl">Progetto</label><select id="m-prj"></select></div>
   <div class="field" id="scopeField"><label>Attribuzione</label><div class="choices">
     <label><input type="radio" name="scope" value="shared" checked> Comune</label>
     <label><input type="radio" name="scope" value="personal"> Personale</label>
@@ -202,6 +218,25 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
     <button class="action danger hidden" id="m-del">Elimina</button>
     <button class="action secondary" data-close="movementModal">Annulla</button>
     <button class="action" id="m-save">Salva</button>
+  </div>
+</div></div>
+
+<!-- modale progetto -->
+<div class="modalback" id="projectModal"><div class="modal">
+  <div class="modalhead"><h2 id="prjTitle">Nuovo progetto</h2><button class="close" data-close="projectModal">×</button></div>
+  <div class="field"><label>Nome</label><input id="p-name" placeholder="Es. Ristrutturazione bagno"></div>
+  <div class="twocol">
+    <div class="field"><label>Budget stimato (€)</label><input id="p-budget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+    <div class="field"><label>Da mettere via al mese (€)</label><input id="p-monthly" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="field"><label>Data prevista</label><input id="p-due" type="date"></div>
+  <div class="field"><label>Note</label><input id="p-note" placeholder="Facoltativo"></div>
+  <div class="field"><label class="choices" style="display:flex"><input type="checkbox" id="p-done"> Progetto concluso</label></div>
+  <div id="p-stats" class="conditional hidden"></div>
+  <div class="modalactions">
+    <button class="action danger hidden" id="p-del">Elimina</button>
+    <button class="action secondary" data-close="projectModal">Annulla</button>
+    <button class="action" id="p-save">Salva</button>
   </div>
 </div></div>
 
@@ -250,15 +285,15 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
    Ogni movimento porta i campi di sincronizzazione id/rev/del.
    ============================================================ */
 var DEFAULT_CATS = ["Casa","Spesa","Bollette","Ristoranti & Bar","Trasporti","Salute","Shopping","Svago","Viaggi","Stipendio","Altro"];
-var TYPES = {expense:"Uscita", income:"Entrata", settlement:"Rimborso"};
-var ICON = {expense:"↘", income:"↗", settlement:"⇄"};
+var TYPES = {expense:"Uscita", income:"Entrata", settlement:"Rimborso", allocation:"Accantonamento"};
+var ICON = {expense:"↘", income:"↗", settlement:"⇄", allocation:"◎"};
 var PERIODS = [["month","Questo mese"],["3m","Ultimi 3 mesi"],["year","Quest'anno"],["all","Da sempre"]];
 
 var DB = null;           // {v, rev, names:{a,b}, cats:[], mov:{id:rec}}
 var ME = "a";            // solo di questo dispositivo
-var UI = {screen:"home", homeview:"shared", movview:"all", period:"month", type:"", editing:null};
+var UI = {screen:"home", homeview:"shared", movview:"all", period:"month", type:"", editing:null, editingPrj:null};
 
-function blank(){ return {v:1, rev:0, names:{a:"Persona A", b:"Persona B"}, cats:DEFAULT_CATS.slice(), mov:{}}; }
+function blank(){ return {v:1, rev:0, names:{a:"Persona A", b:"Persona B"}, cats:DEFAULT_CATS.slice(), mov:{}, prj:{}}; }
 function now(){ return Date.now(); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -314,6 +349,7 @@ function load(){
     if(!DB || typeof DB!=="object" || !DB.mov) DB = blank();
     if(!DB.names) DB.names = blank().names;
     if(!DB.cats || !DB.cats.length) DB.cats = DEFAULT_CATS.slice();
+    if(!DB.prj) DB.prj = {};
     ME = localStorage.getItem(KEY_ME) || "a";
   }catch(e){ DB = blank(); ME = "a"; }
 }
@@ -328,11 +364,15 @@ function saveMe(){ try{ localStorage.setItem(KEY_ME, ME); }catch(e){} }
 /* unione di due archivi: per ogni id vince la revisione piu' recente */
 function merge(into, from){
   var added=0, updated=0;
-  Object.keys(from.mov||{}).forEach(function(id){
-    var inc = from.mov[id], cur = into.mov[id];
-    if(!inc || typeof inc!=="object") return;
-    if(!cur){ into.mov[id] = inc; added++; }
-    else if((Number(inc.rev)||0) > (Number(cur.rev)||0)){ into.mov[id] = inc; updated++; }
+  ["mov","prj"].forEach(function(coll){
+    if(!into[coll]) into[coll] = {};
+    var src = from[coll] || {};
+    Object.keys(src).forEach(function(id){
+      var inc = src[id], cur = into[coll][id];
+      if(!inc || typeof inc!=="object") return;
+      if(!cur){ into[coll][id] = inc; added++; }
+      else if((Number(inc.rev)||0) > (Number(cur.rev)||0)){ into[coll][id] = inc; updated++; }
+    });
   });
   if((Number(from.rev)||0) > (Number(into.rev)||0)){
     if(from.names) into.names = from.names;
@@ -344,6 +384,35 @@ function merge(into, from){
 
 function alive(){ return Object.keys(DB.mov).map(function(k){ return DB.mov[k]; }).filter(function(m){ return m && !m.del && isDate(m.date); }); }
 function putMov(m){ m.rev = now(); DB.mov[m.id] = m; save(); scheduleSync(); }
+function alivePrj(){ return Object.keys(DB.prj).map(function(k){ return DB.prj[k]; }).filter(function(p){ return p && !p.del && p.name; }); }
+function putPrj(p){ p.rev = now(); DB.prj[p.id] = p; save(); scheduleSync(); }
+function delPrj(id){ if(!DB.prj[id]) return; DB.prj[id] = {id:id, rev:now(), del:true}; save(); scheduleSync(); }
+function prjName(id){ var p = id && DB.prj[id]; return (p && !p.del) ? p.name : ""; }
+/* I quattro numeri di un progetto si ricavano dai movimenti: niente totali
+   da tenere aggiornati a mano, quindi niente totali che vanno fuori sincrono. */
+function projectStats(id, list){
+  var r = {speso:0, acc:0, n:0};
+  (list || alive()).forEach(function(m){
+    if(m.project !== id) return;
+    r.n++;
+    if(m.type==="expense") r.speso += Number(m.amount)||0;
+    else if(m.type==="allocation") r.acc += Number(m.amount)||0;
+  });
+  r.disp = r.acc - r.speso;
+  return r;
+}
+/* Conto personale di una persona. L'accantonamento non e' una uscita:
+   i soldi ci sono ancora, hanno solo cambiato destinazione. */
+function plOf(list, who){
+  var r = {inc:0, out:0, acc:0};
+  list.forEach(function(m){
+    var q = shareOf(m, who);
+    if(m.type==="income") r.inc += q;
+    else if(m.type==="expense") r.out += q;
+    else if(m.type==="allocation") r.acc += q;
+  });
+  return r;
+}
 function delMov(id){ if(!DB.mov[id]) return; DB.mov[id] = {id:id, rev:now(), del:true}; save(); scheduleSync(); }
 
 /* ------------------------------------------------------------ periodi */
@@ -369,14 +438,21 @@ function render(){
   el("whoBtn").textContent = nameOf(ME);
   if(UI.screen==="home") renderHome();
   if(UI.screen==="movements") renderMovements();
+  if(UI.screen==="projects") renderProjects();
 }
 
 function movRow(m, showScope){
-  var sign = m.type==="income" ? "+ " : (m.type==="settlement" ? "" : "− ");
-  var cls  = m.type==="income" ? "positive" : (m.type==="settlement" ? "neutral" : "negative");
+  var flat = (m.type==="settlement" || m.type==="allocation");
+  var sign = m.type==="income" ? "+ " : (flat ? "" : "− ");
+  var cls  = m.type==="income" ? "positive" : (flat ? "neutral" : "negative");
   var meta = [];
   meta.push(m.date.split("-").reverse().join("/"));
-  if(showScope!==false) meta.push(m.type==="settlement" ? "Rimborso" : (m.scope==="shared" ? "Comune" : "Personale"));
+  if(showScope!==false){
+    if(m.type==="settlement") meta.push("Rimborso");
+    else if(m.type==="allocation") meta.push("Accantonamento");
+    else meta.push(m.scope==="shared" ? "Comune" : "Personale");
+  }
+  if(prjName(m.project)) meta.push(prjName(m.project));
   if(m.type==="settlement") meta.push("Da " + youOr(m.payer) + " a " + youOr(other(m.payer)));
   else meta.push((m.type==="income"?"Ricevuto da ":"Pagato da ") + youOr(m.payer));
   return '<button class="movement" data-open="'+esc(m.id)+'"><div class="dot">'+ICON[m.type]+'</div>'+
@@ -408,9 +484,8 @@ function renderHome(){
     (shared.length ? '<div class="list">'+shared.map(function(m){return movRow(m);}).join("")+'</div>'
                    : '<div class="empty">Ancora niente. Aggiungi il primo movimento.</div>');
 
-  var per = all.filter(function(m){ return inPeriod(m, UI.period) && m.type!=="settlement"; });
-  var inc = 0, out = 0;
-  per.forEach(function(m){ var q = shareOf(m, ME); if(m.type==="income") inc += q; else out += q; });
+  var pl = plOf(all.filter(function(m){ return inPeriod(m, UI.period); }), ME);
+  var inc = pl.inc, out = pl.out;
   el("home-personal").innerHTML =
     '<div class="period"><strong>Periodo</strong><select id="homePeriod">'+
       PERIODS.map(function(p){ return '<option value="'+p[0]+'"'+(p[0]===UI.period?" selected":"")+">"+esc(p[1])+"</option>"; }).join("")+'</select></div>'+
@@ -420,7 +495,8 @@ function renderHome(){
       '<div><span>Uscite</span><b>'+esc(fmt(out))+'</b></div>'+
     '</div><div class="rule"></div><div class="card-title">Risparmio netto</div>'+
     '<div class="big" style="color:'+(inc-out>=0?"#26312b":"#a4473c")+'">'+esc(fmt(inc-out))+'</div>'+
-    '<div class="sub">Conta solo la tua quota di competenza, non quello che hai anticipato.</div></div>'+
+    '<div class="sub">Conta solo la tua quota di competenza, non quello che hai anticipato.</div>'+
+    (pl.acc > 0 ? '<div class="rule"></div><div class="stats"><div><span>Messo via per i progetti</span><b>'+esc(fmt(pl.acc))+'</b></div></div>' : '')+'</div>'+
     '<div class="sectionhead"><h3>Azioni rapide</h3><small>Le operazioni più frequenti</small></div>'+
     '<div class="quick"><button data-new="1"><span class="qicon">⊕</span><b>Aggiungi movimento</b><small>Registra entrata o uscita</small></button>'+
     '<button data-goto="movements"><span class="qicon">⇄</span><b>Tutti i movimenti</b><small>Cerca e filtra</small></button></div>';
@@ -436,11 +512,11 @@ function renderMovements(){
     return true;
   }).sort(function(x,y){ return y.date.localeCompare(x.date) || (y.rev||0)-(x.rev||0); });
 
-  var inc=0, out=0;
-  list.forEach(function(m){ if(m.type==="settlement") return; var q = shareOf(m, ME); if(m.type==="income") inc+=q; else out+=q; });
+  var pl = plOf(list, ME);
   el("movSummary").innerHTML = '<div class="stats">'+
-    '<div><span>Tue entrate</span><b style="color:#2c7a4b">'+esc(fmt(inc))+'</b></div>'+
-    '<div><span>Tue uscite</span><b>'+esc(fmt(out))+'</b></div></div>';
+    '<div><span>Tue entrate</span><b style="color:#2c7a4b">'+esc(fmt(pl.inc))+'</b></div>'+
+    '<div><span>Tue uscite</span><b>'+esc(fmt(pl.out))+'</b></div></div>'+
+    (pl.acc>0 ? '<div class="rule"></div><div class="stats"><div><span>Messo via</span><b>'+esc(fmt(pl.acc))+'</b></div></div>' : '');
 
   var html = "", lastMonth = "";
   list.forEach(function(m){
@@ -456,6 +532,71 @@ function renderMovements(){
   if(lastMonth) html += "</div>";
   el("movList").innerHTML = list.length ? html : '<div class="empty">Nessun movimento con questi filtri.</div>';
   wireDynamic();
+}
+
+/* ============================================================ PROGETTI */
+function prjStatus(p, st){
+  if(p.done) return ["Completato","pill"];
+  if(st.n === 0) return ["Pianificato","pill"];
+  return ["In corso","status"];
+}
+function renderProjects(){
+  var ps = alivePrj().sort(function(x,y){
+    return (x.done?1:0)-(y.done?1:0) || String(x.name).localeCompare(String(y.name));
+  });
+  if(!ps.length){
+    el("prjList").innerHTML = '<div class="empty">Nessun progetto.<br>Creane uno per iniziare a mettere via i soldi.</div>';
+    return;
+  }
+  el("prjList").innerHTML = ps.map(function(p){
+    var st = projectStats(p.id), bud = Number(p.budget)||0;
+    var pc = bud ? Math.round(st.speso / bud * 100) : 0;
+    var stat = prjStatus(p, st);
+    return '<div class="project">'+
+      '<div class="projecttop"><h4>'+esc(p.name)+'</h4><span class="'+stat[1]+'">'+esc(stat[0])+'</span></div>'+
+      '<div class="amount">'+esc(fmt(st.speso))+'</div>'+
+      '<div class="projectmeta">Speso finora'+(bud ? ' · Budget stimato '+esc(fmt(bud)) : ' · Nessun budget')+'</div>'+
+      (bud ? '<div class="progress"><i class="'+(pc>100?"over":"")+'" style="width:'+Math.min(100,pc)+'%"></i></div>'+
+             '<div class="projectmeta">'+pc+'% del budget utilizzato</div>' : '')+
+      '<div class="projectrows">'+
+        '<div><span>Accantonato</span><b>'+esc(fmt(st.acc))+'</b></div>'+
+        '<div><span>Disponibile</span><b style="color:'+(st.disp < -0.005 ? "#f1c2b8" : "#fff")+'">'+esc(fmt(st.disp))+'</b></div>'+
+        (bud ? '<div><span>Ancora da mettere via</span><b>'+esc(fmt(Math.max(0, bud - st.acc)))+'</b></div>' : '')+
+      '</div>'+
+      '<div class="prjbtns">'+
+        '<button class="action" data-acc="'+esc(p.id)+'">Accantona</button>'+
+        '<button class="action secondary" data-spesa="'+esc(p.id)+'">Spesa</button>'+
+        '<button class="action secondary" data-prj="'+esc(p.id)+'">Dettagli</button>'+
+      '</div></div>';
+  }).join("");
+  wireDynamic();
+}
+function openProject(id){
+  var p = id ? DB.prj[id] : null;
+  UI.editingPrj = id || null;
+  el("prjTitle").textContent = p ? "Progetto" : "Nuovo progetto";
+  el("p-del").classList.toggle("hidden", !p);
+  el("p-name").value = p ? p.name : "";
+  el("p-budget").value = (p && p.budget) ? p.budget : "";
+  el("p-monthly").value = (p && p.monthly) ? p.monthly : "";
+  el("p-due").value = (p && p.due) ? p.due : "";
+  el("p-note").value = (p && p.note) ? p.note : "";
+  el("p-done").checked = !!(p && p.done);
+  var box = el("p-stats");
+  if(p){
+    var st = projectStats(p.id);
+    var ms = alive().filter(function(m){ return m.project === p.id; })
+                    .sort(function(x,y){ return y.date.localeCompare(x.date); }).slice(0,8);
+    box.innerHTML = '<div class="projectrows" style="margin-top:0">'+
+        '<div><span>Accantonato</span><b>'+esc(fmt(st.acc))+'</b></div>'+
+        '<div><span>Speso</span><b>'+esc(fmt(st.speso))+'</b></div>'+
+        '<div><span>Disponibile</span><b>'+esc(fmt(st.disp))+'</b></div></div>'+
+      (ms.length ? '<div class="list" style="margin-top:14px">'+ms.map(function(m){ return movRow(m); }).join("")+'</div>'
+                 : '<div class="empty">Nessun movimento su questo progetto.</div>');
+    box.classList.remove("hidden");
+    wireDynamic();
+  } else box.classList.add("hidden");
+  openModal("projectModal");
 }
 
 /* ============================================================ MODALE MOVIMENTO */
@@ -477,23 +618,27 @@ function movForm(){
     date:   el("m-date").value,
     cat:    el("m-cat").value,
     shareA: Number(el("m-shareA").value),
+    project: el("m-prj").value,
     owner:  el("m-owner").value
   };
 }
 function refreshMovUI(){
-  var f = movForm(), settle = f.type==="settlement", shared = f.scope==="shared";
+  var f = movForm(), settle = f.type==="settlement", alloc = f.type==="allocation", shared = f.scope==="shared";
   el("scopeField").classList.toggle("hidden", settle);
-  el("catField").classList.toggle("hidden", settle);
+  el("catField").classList.toggle("hidden", settle || alloc);
+  el("prjField").classList.toggle("hidden", settle || f.type==="income");
+  el("m-prjLbl").textContent = alloc ? "Per quale progetto?" : "Progetto (facoltativo)";
   el("sharedFields").classList.toggle("hidden", settle || !shared);
   el("personalFields").classList.toggle("hidden", settle || shared);
   el("settleNote").classList.toggle("hidden", !settle);
-  el("m-payerLbl").textContent = settle ? "Chi versa i soldi?" : (f.type==="income" ? "Chi incassa?" : "Chi paga?");
+  el("m-payerLbl").textContent = settle ? "Chi versa i soldi?" : (f.type==="income" ? "Chi incassa?" : (alloc ? "Chi mette via i soldi?" : "Chi paga?"));
   el("shareLblA").textContent = "Quota " + (ME==="a" ? "tua" : nameOf("a")) + " (%)";
   el("shareLblB").textContent = "Quota " + (ME==="b" ? "tua" : nameOf("b")) + " (%)";
   var sum = (Number(el("m-shareA").value)||0) + (Number(el("m-shareB").value)||0);
   el("shareNote").textContent = sum===100 ? "Ripartizione corretta: 100%." : "Le quote devono sommare al 100% (ora "+sum+"%).";
 }
-function openMovement(id){
+function openMovement(id, pre){
+  closeModal("projectModal");
   var m = id ? DB.mov[id] : null;
   UI.editing = id || null;
   el("movTitle").textContent = m ? "Modifica movimento" : "Nuovo movimento";
@@ -504,16 +649,25 @@ function openMovement(id){
   el("m-amount").value = m ? m.amount : "";
   el("m-date").value = m ? m.date : today();
   el("m-cat").innerHTML = DB.cats.map(function(c){ return "<option"+(m&&m.cat===c?" selected":"")+">"+esc(c)+"</option>"; }).join("");
+  el("m-prj").innerHTML = '<option value="">— nessuno —</option>' + alivePrj().map(function(x){
+    return '<option value="'+esc(x.id)+'"'+((m && m.project===x.id) ? " selected" : "")+">"+esc(x.name)+"</option>";
+  }).join("");
   fillPeople(el("m-payer"), m ? m.payer : ME);
   fillPeople(el("m-owner"), m ? (m.owner||ME) : ME);
   var sa = m && m.shareA!=null ? m.shareA : 50;
   el("m-shareA").value = sa; el("m-shareB").value = 100 - sa;
+  if(pre){
+    if(pre.type) document.querySelectorAll('input[name=type]').forEach(function(r){ r.checked = (r.value === pre.type); });
+    if(pre.project) el("m-prj").value = pre.project;
+    if(pre.amount > 0) el("m-amount").value = Number(pre.amount).toFixed(2);
+  }
   refreshMovUI();
   openModal("movementModal");
 }
 function saveMovement(){
   var f = movForm();
-  if(f.type!=="settlement" && !f.desc) return alert("Inserisci una descrizione.");
+  if(f.type!=="settlement" && f.type!=="allocation" && !f.desc) return alert("Inserisci una descrizione.");
+  if(f.type==="allocation" && !f.project) return alert("Scegli per quale progetto state mettendo via i soldi.");
   if(!(f.amount > 0)) return alert("Inserisci un importo maggiore di zero.");
   if(!isDate(f.date)) return alert("Inserisci una data valida.");
   if(f.type!=="settlement" && f.scope==="shared"){
@@ -529,11 +683,14 @@ function saveMovement(){
   m.payer = f.payer;
   if(f.type==="settlement"){
     m.desc = f.desc || "Rimborso";
-    m.scope = "shared"; m.cat = ""; m.shareA = null; m.owner = null;
+    m.scope = "shared"; m.cat = ""; m.shareA = null; m.owner = null; m.project = null;
   } else {
-    m.desc = f.desc; m.cat = f.cat; m.scope = f.scope;
+    m.desc = f.desc || (f.type==="allocation" ? ("Accantonamento " + prjName(f.project)) : "");
+    m.cat = (f.type==="allocation") ? "" : f.cat;
+    m.scope = f.scope;
     m.shareA = f.scope==="shared" ? Math.max(0,Math.min(100,f.shareA)) : null;
     m.owner  = f.scope==="personal" ? f.owner : null;
+    m.project = (f.type==="income") ? null : (f.project || null);
   }
   putMov(m);
   closeModal("movementModal");
@@ -545,6 +702,12 @@ function wireDynamic(){
   document.querySelectorAll("[data-open]").forEach(function(b){ b.onclick = function(){ openMovement(b.dataset.open); }; });
   document.querySelectorAll("[data-goto]").forEach(function(b){ b.onclick = function(){ go(b.dataset.goto); }; });
   document.querySelectorAll("[data-new]").forEach(function(b){ b.onclick = function(){ openMovement(null); }; });
+  document.querySelectorAll("[data-acc]").forEach(function(b){ b.onclick = function(){
+    var p = DB.prj[b.dataset.acc];
+    openMovement(null, {type:"allocation", project:b.dataset.acc, amount: p && p.monthly});
+  }; });
+  document.querySelectorAll("[data-spesa]").forEach(function(b){ b.onclick = function(){ openMovement(null, {type:"expense", project:b.dataset.spesa}); }; });
+  document.querySelectorAll("[data-prj]").forEach(function(b){ b.onclick = function(){ openProject(b.dataset.prj); }; });
   var hp = el("homePeriod"); if(hp) hp.onchange = function(){ UI.period = hp.value; render(); };
   var sb = el("settleBtn");
   if(sb) sb.onclick = function(){
@@ -572,6 +735,27 @@ document.querySelectorAll("[data-movview]").forEach(function(b){ b.onclick = fun
 document.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ closeModal(b.dataset.close); }; });
 document.querySelectorAll(".modalback").forEach(function(mb){ mb.onclick = function(ev){ if(ev.target===mb) closeModal(mb.id); }; });
 el("newMov").onclick = function(){ openMovement(null); };
+el("newPrj").onclick = function(){ openProject(null); };
+el("p-save").onclick = function(){
+  var name = el("p-name").value.trim();
+  if(!name) return alert("Dai un nome al progetto.");
+  var p = UI.editingPrj ? Object.assign({}, DB.prj[UI.editingPrj]) : {id:uid()};
+  p.del = false;
+  p.name = name;
+  p.budget = Math.max(0, Number(el("p-budget").value)||0);
+  p.monthly = Math.max(0, Number(el("p-monthly").value)||0);
+  p.due = el("p-due").value || "";
+  p.note = el("p-note").value.trim();
+  p.done = el("p-done").checked;
+  putPrj(p); closeModal("projectModal"); render();
+};
+el("p-del").onclick = function(){
+  if(!UI.editingPrj) return;
+  var st = projectStats(UI.editingPrj);
+  var q = st.n ? ("Eliminare il progetto? I suoi "+st.n+" movimenti restano, ma senza progetto.") : "Eliminare il progetto?";
+  if(!confirm(q)) return;
+  delPrj(UI.editingPrj); closeModal("projectModal"); render();
+};
 el("m-save").onclick = saveMovement;
 el("m-del").onclick = function(){
   if(!UI.editing) return;
@@ -640,7 +824,7 @@ function syncNow(silent){
   return fetch(SYNC.url, {
     method:"POST", redirect:"follow",
     headers:{"Content-Type":"text/plain;charset=utf-8"},   // text/plain evita il preflight, che Apps Script non gestisce
-    body: JSON.stringify({token:SYNC.token, db:{v:1, rev:DB.rev, names:DB.names, cats:DB.cats, mov:DB.mov}})
+    body: JSON.stringify({token:SYNC.token, db:{v:1, rev:DB.rev, names:DB.names, cats:DB.cats, mov:DB.mov, prj:DB.prj}})
   }).then(function(r){ return r.text(); }).then(function(t){
     var j;
     try{ j = JSON.parse(t); }catch(e){ throw new Error("Risposta non valida: lo script ha risposto con una pagina, non con dati. Controlla che la distribuzione sia \"Chiunque\" e che l'indirizzo finisca con /exec."); }
@@ -664,7 +848,7 @@ function openSync(){
 }
 
 function openData(){
-  el("d-out").value = JSON.stringify({v:1, rev:DB.rev, names:DB.names, cats:DB.cats, mov:DB.mov});
+  el("d-out").value = JSON.stringify({v:1, rev:DB.rev, names:DB.names, cats:DB.cats, mov:DB.mov, prj:DB.prj});
   el("d-in").value = "";
   openModal("dataModal");
 }
@@ -724,9 +908,22 @@ if("serviceWorker" in navigator && location.protocol.slice(0,4) === "http"){
   var seq = [t({}), t({type:"settlement", payer:"b", amount:50})];
   if(Math.abs(balance(seq)) > 1e-9) console.error("OurHome: il rimborso non azzera il saldo", balance(seq));
   // l'unione tiene la revisione piu' recente
-  var A = {rev:0, mov:{x:{id:"x", rev:1, amount:10}}}, B2 = {rev:0, mov:{x:{id:"x", rev:2, amount:20}, y:{id:"y", rev:1, amount:5}}};
+  var A = {rev:0, mov:{x:{id:"x", rev:1, amount:10}}}, B2 = {rev:0, mov:{x:{id:"x", rev:2, amount:20}, y:{id:"y", rev:1, amount:5}}, prj:{p:{id:"p", rev:1, name:"Bagno"}}};
   merge(A, B2);
-  if(A.mov.x.amount!==20 || !A.mov.y) console.error("OurHome: unione dati FALLITA", A);
+  if(A.mov.x.amount!==20 || !A.mov.y || !A.prj || !A.prj.p) console.error("OurHome: unione dati FALLITA", A);
+  // un accantonamento pesa sul saldo come una spesa: chi mette via piu' della sua quota diventa creditore
+  if(Math.abs(delta(t({type:"allocation"})) - 50) > 1e-9) console.error("OurHome: accantonamento sul saldo FALLITO", delta(t({type:"allocation"})));
+  // ...ma non e' una uscita: i soldi ci sono ancora
+  var pl = plOf([t({}), t({type:"allocation", amount:200}), t({type:"settlement", amount:30})], "a");
+  if(!(pl.out===50 && pl.acc===100 && pl.inc===0)) console.error("OurHome: conto personale FALLITO", pl);
+  // i numeri di un progetto contano solo i suoi movimenti
+  var pm = [
+    {type:"allocation", scope:"shared", shareA:50, payer:"a", amount:200, date:"2026-11-01", project:"p1"},
+    {type:"expense",    scope:"shared", shareA:50, payer:"a", amount:120, date:"2026-11-02", project:"p1"},
+    {type:"expense",    scope:"shared", shareA:50, payer:"a", amount:999, date:"2026-11-03"}
+  ];
+  var st = projectStats("p1", pm);
+  if(!(st.acc===200 && st.speso===120 && st.disp===80 && st.n===2)) console.error("OurHome: conti di progetto FALLITI", st);
 })();
 </script>
 </body>
