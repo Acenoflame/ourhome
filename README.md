@@ -65,21 +65,35 @@ etichette a schermo, perché lo stesso archivio viene letto da due telefoni dive
 
 Ogni movimento:
 
+Due insiemi di record si sincronizzano con la stessa regola: `mov` e `prj`.
+
 ```js
-{ id, rev, del,                       // sincronizzazione: id stabile, revisione, lapide
-  type: "expense"|"income"|"settlement",
+mov[id] = {
+  id, rev, del,                       // sincronizzazione: id stabile, revisione, lapide
+  type: "expense"|"income"|"settlement"|"allocation",
   date: "YYYY-MM-DD", desc, amount, cat,
   scope: "shared"|"personal",
-  payer: "a"|"b",                     // chi ha tirato fuori i soldi
+  payer: "a"|"b",                     // chi paga
   shareA: 0..100,                     // solo se condiviso: quota di competenza di A
-  owner: "a"|"b" }                    // solo se personale: chi e' responsabile
+  owner: "a"|"b",                     // solo se personale: di chi e'
+  project }                           // facoltativo, obbligatorio sugli accantonamenti
+
+prj[id] = { id, rev, del, name, budget, monthly, due, note, done }
 ```
+
+**L'accantonamento** sono soldi messi via davvero, quindi non e' una uscita: sul saldo
+pesa come una spesa — chi mette via piu' della sua quota diventa creditore — ma resta
+fuori dalle uscite del conto personale, perche' quei soldi ci sono ancora.
+
+I numeri di un progetto (speso, accantonato, disponibile) si ricavano dai suoi movimenti
+a ogni render: nessun totale memorizzato, quindi nessun totale che va fuori sincrono.
 
 Il saldo lo calcola `delta()`: chi paga anticipa l'intero importo, la parte che non gli
 compete diventa credito. Un rimborso è un movimento la cui competenza è al 100% di chi
-riceve. All'avvio l'app verifica il calcolo su 13 casi e protesta in console se sbaglia.
+riceve. All'avvio l'app verifica il saldo, i conti personali, quelli di progetto e l'unione
+dei dati, e protesta in console se qualcosa sbaglia.
 
 ## Cosa manca
 
-Progetti, Risparmi, Previsioni, Ricorrenze e l'importazione delle ricevute dalla posta.
-Nella barra in basso sono segnaposto dichiarati.
+Risparmi, Previsioni, Ricorrenze e l'importazione delle ricevute dalla posta.
+Nella schermata Altro sono segnaposto dichiarati.
