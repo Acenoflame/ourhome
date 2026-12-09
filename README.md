@@ -50,13 +50,35 @@ Per ogni movimento vince la revisione più recente; le cancellazioni viaggiano c
 lapidi, quindi quello che cancelli non resuscita al giro dopo. Una sincronizzazione
 persa non lascia buchi: la successiva recupera.
 
-L'app sincronizza all'apertura, quando torna in primo piano e qualche secondo dopo
-ogni modifica. Il pulsante **↻** in alto la forza a mano.
+L'app sincronizza all'apertura, quando torna in primo piano, ogni minuto mentre resta
+aperta davanti, e qualche secondo dopo ogni modifica. Il pulsante **↻** in alto la forza
+a mano. Non c'e' niente da scaricare o reimportare: quello che inserisce un telefono
+compare sull'altro da solo.
 
 ## Installare sul telefono
 
 Android, Chrome: apri l'indirizzo → menu **⋮** → *Installa app* (o *Aggiungi a schermata Home*).
 Poi **Altro → Impostazioni** per mettere i due nomi e dire chi sei su quel telefono.
+
+## Importare ed esportare
+
+**Altro → Importa estratto conto** legge un CSV della banca o della carta. Indovina il
+delimitatore, le tre colonne che servono (data, descrizione, importo), il formato di data
+e il formato dei numeri, e la categoria dalla descrizione. Poi mostra le righe una per una:
+si spunta cosa importare e si dice riga per riga se è condivisa o personale, perché quella
+è l'unica cosa che il file non può sapere.
+
+Ogni movimento importato porta con sé un'impronta (`src`: data, importo, inizio della
+descrizione). Reimportando lo stesso file le righe già presenti vengono riconosciute e
+partono spente, quindi non si raddoppia niente.
+
+Se nel file non c'è nessun importo negativo, tutte le righe diventano uscite; altrimenti
+il segno decide: negativo uscita, positivo entrata.
+
+**Altro → Backup e trasferimento** scarica due file: `.json` è il backup completo che si
+può reincollare nello stesso riquadro per rimettere tutto a posto, `.csv` è il foglio di
+calcolo con una riga per movimento e le quote già divise fra i due (punto e virgola e BOM,
+così Excel in italiano lo apre in colonne senza chiedere niente).
 
 ## Modello dati
 

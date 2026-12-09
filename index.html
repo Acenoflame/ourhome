@@ -81,6 +81,7 @@ body{margin:0;background:#101211;color:#f1f3ef;font:15px/1.45 Inter,ui-sans-seri
 .field input::placeholder{color:#c2cbc3}
 .field select option{background:#303433}
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.twocol>*{min-width:0}
 .choices{display:flex;gap:8px;flex-wrap:wrap}
 .choices label{flex:1 1 44%;border:1px solid #647067;border-radius:11px;padding:10px;text-align:center;margin:0;color:#e8eee8;font-size:14px}
 .choices input{accent-color:#a9c1ae;margin-right:5px}
@@ -113,6 +114,17 @@ body{margin:0;background:#101211;color:#f1f3ef;font:15px/1.45 Inter,ui-sans-seri
 .daygroup{color:#b6beb8;font-size:12.5px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.04em}
 .soon{border:1px dashed #56605a;border-radius:16px;padding:22px;text-align:center;color:#b9c2bb}
 textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:1px solid #68736b;border-radius:11px;padding:12px;font:13px/1.4 ui-monospace,monospace}
+.implist{max-height:44vh;overflow:auto;border:1px solid #4f5b52;border-radius:13px;padding:6px;margin-top:10px}
+.improw{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid #3c443e}
+.improw:last-child{border-bottom:0}
+.improw .t{min-width:0}
+.improw .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.improw .t small{display:block;color:#b6beb8;font-size:12px}
+.improw b{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.improw select{grid-column:1/-1;background:#3a403c;color:#f5f6f2;border:1px solid #68736b;border-radius:9px;padding:6px;font:inherit;font-size:12.5px}
+.improw select option{background:#303433}
+.improw.off{opacity:.45}
+.improw input[type=checkbox]{accent-color:#a9c1ae;width:20px;height:20px}
 @media(min-width:700px){body{padding:24px 0}.shell{border-radius:28px;overflow:hidden;min-height:calc(100vh - 48px)}.bottom{bottom:24px;border-radius:0 0 28px 28px}}
 </style>
 </head>
@@ -156,6 +168,7 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
   <div class="list">
     <button class="movement" id="openSettings"><div class="dot">⚙</div><div class="desc"><span>Impostazioni</span><small>Nomi, categorie, chi sei</small></div><span>›</span></button>
     <button class="movement" id="openSync"><div class="dot">↻</div><div class="desc"><span>Sincronizzazione</span><small id="syncRowSub">Non configurata</small></div><span>›</span></button>
+    <button class="movement" id="openImport"><div class="dot">⇪</div><div class="desc"><span>Importa estratto conto</span><small>Un file CSV della banca o della carta</small></div><span>›</span></button>
     <button class="movement" id="openData"><div class="dot">▤</div><div class="desc"><span>Backup e trasferimento</span><small>Esporta, importa e unisci i dati</small></div><span>›</span></button>
   </div>
   <div class="sectionhead"><h3>In arrivo</h3></div>
@@ -265,11 +278,43 @@ textarea.io{width:100%;min-height:110px;background:#3a403c;color:#f5f6f2;border:
 </div></div>
 
 <!-- modale dati -->
+<div class="modalback" id="importModal"><div class="modal">
+  <div class="modalhead"><h2>Importa estratto conto</h2><button class="close" data-close="importModal">×</button></div>
+
+  <div id="i-step1">
+    <p class="notice" style="margin-top:0">Scarica dalla banca o dalla carta l'estratto conto in <b>CSV</b> e aprilo qui. Non viene aggiunto niente finché non hai controllato le righe.</p>
+    <div class="field"><label>File CSV</label><input type="file" id="i-file" accept=".csv,.txt,text/csv,text/plain"></div>
+  </div>
+
+  <div id="i-step2" class="hidden">
+    <p class="notice" style="margin-top:0" id="i-found"></p>
+    <div class="twocol">
+      <div class="field"><label>Colonna della data</label><select id="i-cd"></select></div>
+      <div class="field"><label>Colonna dell'importo</label><select id="i-ca"></select></div>
+    </div>
+    <div class="field"><label>Colonna della descrizione</label><select id="i-ct"></select></div>
+    <div class="modalactions"><button class="action secondary" id="i-other">Un altro file</button><button class="action" id="i-read">Leggi le righe</button></div>
+  </div>
+
+  <div id="i-step3" class="hidden">
+    <div class="twocol">
+      <div class="field"><label>Ha pagato</label><select id="i-payer"></select></div>
+      <div class="field"><label>Quota di <span id="i-aname">A</span> (%)</label><input id="i-share" type="number" min="0" max="100" value="50" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label>Metti tutte le righe come</label>
+      <div class="twocol"><select id="i-allscope"></select><button class="action secondary" id="i-apply">Applica a tutte</button></div>
+    </div>
+    <p class="notice" id="i-note"></p>
+    <div id="i-list" class="implist"></div>
+    <div class="modalactions"><button class="action secondary" data-close="importModal">Annulla</button><button class="action" id="i-go">Importa</button></div>
+  </div>
+</div></div>
+
 <div class="modalback" id="dataModal"><div class="modal">
   <div class="modalhead"><h2>Backup e trasferimento</h2><button class="close" data-close="dataModal">×</button></div>
   <p class="notice" style="margin-top:0">Questo è il formato che finirà sul file condiviso in Drive. Incollando i dati dell'altra persona vengono <b>uniti</b>, non sostituiti: per ogni movimento vince la versione modificata più di recente.</p>
   <div class="field"><label>I tuoi dati</label><textarea class="io" id="d-out" readonly></textarea></div>
-  <div class="modalactions" style="margin-bottom:6px"><button class="action secondary" id="d-copy">Copia</button></div>
+  <div class="modalactions" style="margin-bottom:6px"><button class="action secondary" id="d-copy">Copia</button><button class="action secondary" id="d-json">Backup .json</button><button class="action secondary" id="d-csv">Foglio .csv</button></div>
   <div class="field"><label>Incolla qui i dati da unire</label><textarea class="io" id="d-in" placeholder='{"v":1,"mov":{…}}'></textarea></div>
   <div class="modalactions"><button class="action secondary" data-close="dataModal">Chiudi</button><button class="action" id="d-merge">Unisci</button></div>
 </div></div>
@@ -866,6 +911,290 @@ el("d-merge").onclick = function(){
   alert("Uniti: "+r.added+" nuovi, "+r.updated+" aggiornati.");
 };
 
+/* ============================================================ IMPORT / EXPORT
+   L'estratto conto della banca: si legge il CSV, si indovinano le colonne,
+   e prima di toccare l'archivio si decide riga per riga cosa e' condiviso.
+   Le righe gia' presenti vengono riconosciute e lasciate spente, cosi' lo
+   stesso file importato due volte non raddoppia niente.
+   ============================================================ */
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+function plur(n, uno, molti){ return n + " " + (n === 1 ? uno : molti); }
+
+/* Legge un CSV: delimitatore indovinato, campi fra apici, virgolette doppie. */
+function csvRows(text){
+  var first = (text.split(/\r?\n/)[0] || "");
+  var d = (first.split(";").length > first.split(",").length) ? ";" : ",";
+  if(first.split("\t").length > first.split(d).length) d = "\t";
+  var rows = [], row = [], cell = "", q = false;
+  for(var i = 0; i < text.length; i++){
+    var c = text.charAt(i);
+    if(q){
+      if(c === '"'){ if(text.charAt(i+1) === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += c;
+    }
+    else if(c === '"'){ q = true; }
+    else if(c === d){ row.push(cell); cell = ""; }
+    else if(c === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if(c !== "\r"){ cell += c; }
+  }
+  row.push(cell); rows.push(row);
+  return rows.map(function(r){ return r.map(function(x){ return String(x).trim(); }); })
+             .filter(function(r){ return r.join("") !== ""; });
+}
+
+/* "-1.234,56 EUR" e "1,234.56" sono lo stesso numero scritto da due banche. */
+function parseAmount(s){
+  var t = String(s).replace(/[^0-9,.+-]/g, "");
+  if(!/\d/.test(t)) return NaN;
+  var neg = t.charAt(0) === "-" || t.slice(-1) === "-";
+  t = t.replace(/[+-]/g, "");
+  var dec = Math.max(t.lastIndexOf(","), t.lastIndexOf("."));
+  var decimals = dec < 0 ? 0 : t.length - dec - 1;
+  if(dec >= 0 && decimals > 0 && decimals <= 2) t = t.slice(0, dec).replace(/[.,]/g, "") + "." + t.slice(dec + 1);
+  else t = t.replace(/[.,]/g, "");
+  var n = Number(t);
+  if(!isFinite(n)) return NaN;
+  return neg ? -n : n;
+}
+
+/* Date italiane, americane e ISO. Nel dubbio vince il giorno davanti. */
+function parseDate(s){
+  var t = String(s).trim().replace(/[T ].*$/, "");
+  var m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+  if(m) return m[1] + "-" + pad2(m[2]) + "-" + pad2(m[3]);
+  m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/);
+  if(!m) return "";
+  var y = m[3].length === 2 ? ("20" + m[3]) : m[3];
+  var a = Number(m[1]), b = Number(m[2]);
+  if(a > 12 && b <= 12) return y + "-" + pad2(b) + "-" + pad2(a);
+  if(b > 12 && a <= 12) return y + "-" + pad2(a) + "-" + pad2(b);
+  if(a < 1 || a > 31 || b < 1 || b > 12) return "";
+  return y + "-" + pad2(b) + "-" + pad2(a);
+}
+
+/* shortcut: categorie indovinate dai negozi italiani piu' comuni. Quello che
+   non riconosce resta senza categoria e si sistema a mano dall'app. */
+var CATHINT = [
+  ["Spesa", /esselunga|coop|conad|carrefour|lidl|eurospin|aldi|despar|bennet|supermerc|ipercoop|penny|md spa|tigota|acqua & sapone/i],
+  ["Ristoranti & Bar", /ristorant|pizzer|osteria|trattoria|caffe|bar |glovo|deliveroo|just.?eat|mcdonald|burger|sushi|gelat|panific/i],
+  ["Trasporti", /benzin|carburant|distributor| eni|q8|tamoil|esso|ip |autostrad|telepass|trenitalia|italo|atm |gtt|amat|uber|taxi|parchegg|freenow/i],
+  ["Bollette", /enel|servizio elettrico|hera|a2a|iren|acea|sorgenia|illumia|tim |vodafone|windtre|wind tre|fastweb|iliad|ho\.? ?mobile|very mobile|sky |canone/i],
+  ["Salute", /farmac|parafarm|dentist|medic|poliambul|analisi|ottic|veterinar/i],
+  ["Shopping", /amazon|zalando|zara|h&m|decathlon|ikea|mediaworld|unieuro|leroy merlin|action|maison|kasanova|primark|shein/i],
+  ["Svago", /netflix|spotify|disney|prime video|now tv|dazn|cinema|steam|nintendo|playstation|palestr|libreria|feltrinelli/i],
+  ["Viaggi", /booking|airbnb|ryanair|easyjet|ita airways|wizz|flixbus|hotel|expedia|trivago/i],
+  ["Stipendio", /stipendio|retribuzion|accredito emolument|salario/i]
+];
+function guessCat(desc){
+  for(var i = 0; i < CATHINT.length; i++){
+    if(CATHINT[i][1].test(desc) && DB.cats.indexOf(CATHINT[i][0]) >= 0) return CATHINT[i][0];
+  }
+  return "";
+}
+
+/* Impronta di un movimento, per non importare due volte la stessa riga. */
+function impKey(date, amount, desc){
+  return date + "|" + Math.round(Math.abs(Number(amount) || 0) * 100) + "|" +
+         String(desc == null ? "" : desc).toLowerCase().replace(/\s+/g, " ").trim().slice(0, 24);
+}
+
+var IMP = {rows:[], names:[], body:[], map:{d:-1,a:-1,t:-1}, items:[], skipped:0, allPos:false};
+
+function openImport(){
+  IMP = {rows:[], names:[], body:[], map:{d:-1,a:-1,t:-1}, items:[], skipped:0, allPos:false};
+  el("i-file").value = "";
+  impStep(1);
+  openModal("importModal");
+}
+function impStep(n){
+  [1,2,3].forEach(function(k){ el("i-step"+k).classList.toggle("hidden", k !== n); });
+}
+
+el("i-file").onchange = function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var txt = String(r.result || "");
+    IMP.rows = csvRows(txt);
+    if(IMP.rows.length < 2) return alert("Il file non sembra un CSV con delle righe dentro.");
+    impColumns();
+    var opts = IMP.names.map(function(nm, c){ return '<option value="'+c+'">'+esc(nm)+"</option>"; }).join("");
+    [["i-cd","d"],["i-ca","a"],["i-ct","t"]].forEach(function(x){
+      el(x[0]).innerHTML = opts;
+      el(x[0]).value = String(Math.max(0, IMP.map[x[1]]));
+    });
+    el("i-found").textContent = plur(IMP.body.length, "riga", "righe") + " nel file. Controlla che le tre colonne siano quelle giuste.";
+    impStep(2);
+  };
+  r.onerror = function(){ alert("Non riesco a leggere il file."); };
+  r.readAsText(f, "utf-8");
+};
+el("i-other").onclick = function(){ el("i-file").value = ""; impStep(1); };
+
+/* Indovina le colonne: prima dai titoli, poi da cosa contengono davvero. */
+function impColumns(){
+  var head = IMP.rows[0] || [];
+  var ncol = IMP.rows.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
+  var hasHead = !head.some(function(c){ return parseDate(c); });
+  IMP.body = hasHead ? IMP.rows.slice(1) : IMP.rows;
+  IMP.names = [];
+  for(var c = 0; c < ncol; c++){
+    var nm = hasHead ? (head[c] || "") : "";
+    IMP.names.push(nm || ("Colonna " + (c + 1)));
+  }
+  var g = {d:-1, a:-1, t:-1};
+  IMP.names.forEach(function(nm, c){
+    var s = nm.toLowerCase();
+    if(g.d < 0 && /data|date|giorno/.test(s)) g.d = c;
+    if(g.a < 0 && /import|amount|ammontare|addebit|valore/.test(s) && !/valuta|divisa|currency/.test(s)) g.a = c;
+    if(g.t < 0 && /descr|causal|operazion|dettagl|esercent|memo|note|movimento/.test(s)) g.t = c;
+  });
+  for(var c2 = 0; c2 < ncol; c2++){
+    var col = IMP.body.map(function(r){ return r[c2] || ""; });
+    if(!col.length) continue;
+    var nd = col.filter(function(x){ return parseDate(x); }).length;
+    var na = col.filter(function(x){ return isFinite(parseAmount(x)); }).length;
+    if(g.d < 0 && nd > col.length * 0.6) g.d = c2;
+    if(g.a < 0 && na > col.length * 0.6 && nd < col.length * 0.3) g.a = c2;
+  }
+  if(g.t < 0){
+    var best = -1, bl = -1;
+    for(var c3 = 0; c3 < ncol; c3++){
+      if(c3 === g.d || c3 === g.a) continue;
+      var L = IMP.body.reduce(function(n, r){ return n + String(r[c3] || "").length; }, 0);
+      if(L > bl){ bl = L; best = c3; }
+    }
+    g.t = best;
+  }
+  IMP.map = g;
+}
+
+function scopeOpts(sel){
+  return [["shared","Condiviso"], ["a","Solo " + nameOf("a")], ["b","Solo " + nameOf("b")]].map(function(o){
+    return '<option value="'+o[0]+'"'+(o[0] === sel ? " selected" : "")+">"+esc(o[1])+"</option>";
+  }).join("");
+}
+
+el("i-read").onclick = function(){
+  var g = {d:Number(el("i-cd").value), a:Number(el("i-ca").value), t:Number(el("i-ct").value)};
+  var seen = {};
+  alive().forEach(function(m){ seen[m.src || impKey(m.date, m.amount, m.desc)] = true; });
+  var items = [], skipped = 0;
+  IMP.body.forEach(function(r){
+    var date = parseDate(r[g.d] || ""), amt = parseAmount(r[g.a] || "");
+    if(!date || !isFinite(amt) || amt === 0){ skipped++; return; }
+    var desc = String(r[g.t] || "").replace(/\s+/g, " ").trim();
+    var key = impKey(date, amt, desc);
+    items.push({date:date, amount:amt, desc:desc || "Movimento importato", cat:guessCat(desc),
+                key:key, dup:!!seen[key], use:!seen[key], scope:"shared"});
+  });
+  if(!items.length) return alert("Non ho trovato nessuna riga con data e importo validi. Controlla le colonne scelte.");
+  items.sort(function(x, y){ return x.date < y.date ? 1 : (x.date > y.date ? -1 : 0); });
+  IMP.items = items;
+  IMP.skipped = skipped;
+  IMP.allPos = items.every(function(it){ return it.amount > 0; });
+  fillPeople(el("i-payer"), ME);
+  el("i-aname").textContent = nameOf("a");
+  el("i-allscope").innerHTML = scopeOpts("shared");
+  impRender();
+  impStep(3);
+};
+
+function impRender(){
+  el("i-list").innerHTML = IMP.items.map(function(it, i){
+    return '<div class="improw' + (it.use ? "" : " off") + '">' +
+      '<input type="checkbox" data-i="' + i + '"' + (it.use ? " checked" : "") + '>' +
+      '<div class="t"><span>' + esc(it.desc) + '</span><small>' + esc(it.date) +
+        (it.dup ? " · già presente" : "") + (it.cat ? " · " + esc(it.cat) : "") + '</small></div>' +
+      '<b class="' + (it.amount > 0 && !IMP.allPos ? "positive" : "negative") + '">' + fmt(Math.abs(it.amount)) + '</b>' +
+      '<select data-i="' + i + '">' + scopeOpts(it.scope) + '</select></div>';
+  }).join("");
+  impCount();
+}
+function impCount(){
+  var n = IMP.items.filter(function(it){ return it.use; }).length;
+  var dups = IMP.items.filter(function(it){ return it.dup; }).length;
+  el("i-go").textContent = n ? ("Importa " + n) : "Importa";
+  var parts = [];
+  parts.push(IMP.allPos ? "Nel file non ci sono importi negativi: li considero tutte uscite."
+                        : "Importi negativi = uscite, positivi = entrate.");
+  if(dups) parts.push(dups === 1 ? "Una riga è già nell'archivio e parte spenta."
+                                 : dups + " righe sono già nell'archivio e partono spente.");
+  if(IMP.skipped) parts.push(IMP.skipped === 1 ? "Una riga senza data o importo valido è stata scartata."
+                                               : IMP.skipped + " righe senza data o importo valido sono state scartate.");
+  el("i-note").textContent = parts.join(" ");
+}
+el("i-list").onchange = function(ev){
+  var t = ev.target, i = Number(t.getAttribute("data-i"));
+  if(!(i >= 0) || !IMP.items[i]) return;
+  if(t.type === "checkbox"){
+    IMP.items[i].use = t.checked;
+    t.parentNode.classList.toggle("off", !t.checked);
+    impCount();
+  } else {
+    IMP.items[i].scope = t.value;
+  }
+};
+el("i-apply").onclick = function(){
+  var v = el("i-allscope").value;
+  IMP.items.forEach(function(it){ it.scope = v; });
+  impRender();
+};
+el("i-go").onclick = function(){
+  var sel = IMP.items.filter(function(it){ return it.use; });
+  if(!sel.length) return alert("Non hai selezionato nessuna riga.");
+  var payer = el("i-payer").value;
+  var shareA = Math.max(0, Math.min(100, Number(el("i-share").value) || 0));
+  sel.forEach(function(it){
+    var m = {id:uid(), rev:now(), del:false, date:it.date, amount:Math.abs(it.amount),
+             type:(!IMP.allPos && it.amount > 0) ? "income" : "expense",
+             payer:payer, desc:it.desc, cat:it.cat, project:null, src:it.key};
+    if(it.scope === "shared"){ m.scope = "shared"; m.shareA = shareA; m.owner = null; }
+    else { m.scope = "personal"; m.shareA = null; m.owner = it.scope; }
+    DB.mov[m.id] = m;
+  });
+  save(); scheduleSync();
+  closeModal("importModal");
+  go("movements");
+  alert(sel.length === 1 ? "Importato un movimento. Controllalo e correggi quello che serve."
+                         : "Importati " + sel.length + " movimenti. Controllali e correggi quello che serve.");
+};
+
+/* ---- uscita: un file vero, non solo gli appunti ---- */
+function download(name, text, mime){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:mime || "text/plain;charset=utf-8"}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 2000);
+}
+function csvCell(v){
+  var s = String(v == null ? "" : v);
+  return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function num2(n){ return (Number(n) || 0).toFixed(2).replace(".", ","); }
+function exportCsv(){
+  var head = ["Data","Tipo","Descrizione","Categoria","Importo","Ha pagato","Ambito",
+              "Quota " + nameOf("a"), "Quota " + nameOf("b"), "Progetto"];
+  var rows = alive().sort(function(x, y){ return x.date < y.date ? 1 : (x.date > y.date ? -1 : 0); }).map(function(m){
+    return [m.date, TYPES[m.type] || m.type, m.desc, m.cat || "", num2(m.amount), nameOf(m.payer),
+            m.scope === "personal" ? ("Personale " + nameOf(m.owner)) : "Condiviso",
+            num2(shareOf(m, "a")), num2(shareOf(m, "b")), prjName(m.project)];
+  });
+  var text = [head].concat(rows).map(function(r){ return r.map(csvCell).join(";"); }).join("\r\n");
+  // BOM e punto e virgola: cosi' Excel in italiano lo apre in colonne senza chiedere niente
+  download("ourhome-" + today() + ".csv", "\ufeff" + text, "text/csv;charset=utf-8");
+}
+el("d-csv").onclick = function(){
+  if(!alive().length) return alert("Non c'è ancora niente da esportare.");
+  exportCsv();
+};
+el("d-json").onclick = function(){ download("ourhome-backup-" + today() + ".json", el("d-out").value, "application/json"); };
+el("openImport").onclick = function(){ openImport(); };
+
 /* ============================================================ AVVIO */
 load();
 if(!canStore) el("storeWarn").classList.remove("hidden");
@@ -877,6 +1206,8 @@ render();
 syncLabel("");
 if(SYNC.url) syncNow(true);
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && SYNC.url) syncNow(true); });
+// con l'app aperta davanti, ricontrolla da sola: quello che inserisce l'altro telefono arriva senza toccare niente
+setInterval(function(){ if(!document.hidden && SYNC.url) syncNow(true); }, 60000);
 if("serviceWorker" in navigator && location.protocol.slice(0,4) === "http"){
   navigator.serviceWorker.register("./sw.js").catch(function(){});
 }
@@ -924,6 +1255,22 @@ if("serviceWorker" in navigator && location.protocol.slice(0,4) === "http"){
   ];
   var st = projectStats("p1", pm);
   if(!(st.acc===200 && st.speso===120 && st.disp===80 && st.n===2)) console.error("OurHome: conti di progetto FALLITI", st);
+  // lettura di un estratto conto: numeri e date come li scrivono le banche
+  var impBad = [];
+  [["-1.234,56", -1234.56], ["12,50 €", 12.5], ["1,234.56", 1234.56], ["1.234", 1234],
+   ["-7", -7], ["45,2", 45.2], ["EUR 0,99", 0.99], ["", NaN]].forEach(function(c){
+    var got = parseAmount(c[0]);
+    var ok = isNaN(c[1]) ? isNaN(got) : Math.abs(got - c[1]) < 1e-9;
+    if(!ok) impBad.push("importo " + c[0] + " → " + got);
+  });
+  [["03/02/2026","2026-02-03"], ["2026-02-03","2026-02-03"], ["13/02/26","2026-02-13"],
+   ["2026/02/13","2026-02-13"], ["1.3.2026","2026-03-01"], ["pippo",""]].forEach(function(c){
+    if(parseDate(c[0]) !== c[1]) impBad.push("data " + c[0] + " → " + parseDate(c[0]));
+  });
+  var cr = csvRows('Data;Descrizione;Importo\n03/02/2026;"ESSELUNGA SPA; MILANO";-45,20\n');
+  if(cr.length !== 2 || cr[1][1] !== "ESSELUNGA SPA; MILANO" || cr[1][2] !== "-45,20") impBad.push("csv con punto e virgola fra apici");
+  if(impKey("2026-02-03", -45.2, " Esselunga  SPA ") !== impKey("2026-02-03", 45.2, "esselunga spa")) impBad.push("impronta anti-doppione");
+  if(impBad.length) console.error("OurHome: autocontrollo import FALLITO", impBad);
 })();
 </script>
 </body>
